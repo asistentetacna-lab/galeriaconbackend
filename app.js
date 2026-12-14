@@ -32,6 +32,68 @@ function httpsUrl(value) {
   } catch { return ''; }
 }
 
+const miniaturasVimeo = new Map();
+function urlVimeo(value) {
+  const href = httpsUrl(value);
+  if (!href) return '';
+  const url = new URL(href);
+  return ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(url.hostname.toLowerCase())
+    ? url.href
+    : '';
+}
+
+function obtenerMiniaturaVimeo(videoUrl) {
+  if (!miniaturasVimeo.has(videoUrl)) {
+    const endpoint = new URL('https://vimeo.com/api/oembed.json');
+    endpoint.searchParams.set('url', videoUrl);
+    const solicitud = fetch(endpoint, { headers: { Accept: 'application/json' }, cache: 'force-cache' })
+      .then(response => {
+        if (!response.ok) throw new Error(`oEmbed respondió ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        const thumbnail = httpsUrl(data?.thumbnail_url);
+        if (!thumbnail) throw new Error('Vimeo no devolvió una miniatura válida');
+        return thumbnail;
+      })
+      .catch(error => {
+        miniaturasVimeo.delete(videoUrl);
+        throw error;
+      });
+    miniaturasVimeo.set(videoUrl, solicitud);
+  }
+  return miniaturasVimeo.get(videoUrl);
+}
+
+function mostrarMiniaturaVimeo(card, title, videoUrl) {
+  const preview = document.createElement('div');
+  preview.className = 'video-thumbnail';
+  preview.setAttribute('role', 'img');
+  preview.setAttribute('aria-label', `Miniatura del videocuento: ${title}`);
+
+  const fallback = document.createElement('span');
+  fallback.className = 'video-thumbnail-fallback';
+  fallback.textContent = 'Cargando miniatura…';
+  preview.append(fallback);
+
+  const image = document.createElement('img');
+  image.alt = '';
+  image.loading = 'lazy';
+  image.addEventListener('load', () => { fallback.hidden = true; }, { once: true });
+  image.addEventListener('error', () => {
+    image.remove();
+    fallback.textContent = 'Miniatura no disponible';
+  }, { once: true });
+  preview.append(image);
+  card.append(preview);
+
+  obtenerMiniaturaVimeo(videoUrl).then(thumbnail => {
+    if (preview.isConnected) image.src = thumbnail;
+  }).catch(() => {
+    if (preview.isConnected) fallback.textContent = 'Miniatura no disponible';
+  });
+}
+
 /* sessionStorage puede fallar (modo privado estricto): la web debe seguir funcionando. */
 const Almacen = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -581,8 +643,9 @@ function renderBibliotecasMultimedia(libros) {
     if (libro.free) continue;   // la muestra no tiene video
     const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null);
     if (unlocked) {
-      const src = httpsUrl(videos[libro.id]);
+      const src = urlVimeo(videos[libro.id] || libro.video?.src);
       if (src) {
+        mostrarMiniaturaVimeo(card, libro.title, src);
         const wrapper = document.createElement('div');
         wrapper.className = 'video-wrapper';
         const frame = document.createElement('iframe');

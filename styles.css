@@ -224,6 +224,9 @@ select.icon{padding:0 .5rem;background:var(--r-bg)}
 .media-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media-cover.has-image span{display:none}
 .card-media audio{display:block;width:calc(100% - 2rem);max-width:100%;margin:0 1rem}
+.video-thumbnail{position:relative;display:grid;place-items:center;width:calc(100% - 2rem);aspect-ratio:16/9;overflow:hidden;margin:0 1rem;border-radius:10px;background:var(--line);color:var(--muted);text-align:center}
+.video-thumbnail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video-thumbnail-fallback{padding:1rem}
 .video-wrapper{position:relative;width:calc(100% - 2rem);aspect-ratio:16/9;overflow:hidden;margin:0 1rem;border-radius:10px;background:#000}
 .video-wrapper iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .card-media .media-pending{margin:0 1rem;padding:1rem;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
