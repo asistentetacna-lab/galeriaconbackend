@@ -1103,7 +1103,8 @@ function renderCuentoExclusivo() {
     fullscreenButton.type = 'button';
     fullscreenButton.textContent = 'Pantalla completa';
     fullscreenButton.setAttribute('aria-pressed', 'false');
-    fullscreenButton.addEventListener('click', () => cambiarPantallaCompleta(section, status));
+    const fullscreenTarget = playerContainer.closest('.exclusive-audio-resource') || section;
+    fullscreenButton.addEventListener('click', () => cambiarPantallaCompleta(fullscreenTarget, status));
     controls.append(fullscreenButton);
 
     const status = document.createElement('p');
