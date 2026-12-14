@@ -249,8 +249,20 @@ select.icon{padding:0 .5rem;background:var(--r-bg)}
 .exclusive-cover{width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:12px;background:var(--line);box-shadow:0 4px 14px rgba(26,42,30,.1)}
 .exclusive-cover img{object-fit:contain;padding:.35rem;border-radius:12px}
 .exclusive-cover.is-book-cover img{padding:.75rem}
-.exclusive-player{display:flex;width:100%;min-width:0;margin-top:auto}
+.exclusive-player{display:grid;width:100%;min-width:0;gap:.75rem;margin-top:auto}
 .exclusive-resource .exclusive-audio{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0;accent-color:var(--green)}
+.exclusive-audio-controls{display:flex;justify-content:flex-end;gap:.5rem}
+.exclusive-audio-status{margin:0;color:var(--danger)}
+.exclusive-resource:fullscreen{box-sizing:border-box;width:100vw;height:100vh;max-height:100vh;overflow:auto;justify-content:center;margin:0;padding:clamp(1rem,4vw,3rem);border:0;border-radius:0;background:var(--card);color:var(--ink)}
+.exclusive-resource:-webkit-full-screen{box-sizing:border-box;width:100vw;height:100vh;max-height:100vh;overflow:auto;justify-content:center;margin:0;padding:clamp(1rem,4vw,3rem);border:0;border-radius:0;background:var(--card);color:var(--ink)}
+.exclusive-resource:fullscreen h2{text-align:center;border-bottom:0}
+.exclusive-resource:-webkit-full-screen h2{text-align:center;border-bottom:0}
+.exclusive-resource:fullscreen .exclusive-cover{width:min(100%,360px)}
+.exclusive-resource:-webkit-full-screen .exclusive-cover{width:min(100%,360px)}
+.exclusive-resource:fullscreen .exclusive-player{width:min(100%,760px);margin:auto auto 0}
+.exclusive-resource:-webkit-full-screen .exclusive-player{width:min(100%,760px);margin:auto auto 0}
+.exclusive-resource:fullscreen .exclusive-audio-controls{justify-content:center}
+.exclusive-resource:-webkit-full-screen .exclusive-audio-controls{justify-content:center}
 @media (min-width:1000px){.exclusive-resources[data-resource-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.exclusive-resources[data-resource-count="3"]>.is-last-visible{grid-column:auto;width:100%}}
 @media (max-width:680px){.exclusive-resources{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.exclusive-header{flex-direction:column}.exclusive-header .btn{width:100%}}

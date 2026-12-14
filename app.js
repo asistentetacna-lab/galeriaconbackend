@@ -298,6 +298,22 @@ function urlFirmadaRecurso(book, tipo) {
 function limpiarReproductoresCuento() {
   const panel = $('#exclusive-story');
   if (!panel) return;
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fullscreenElement && panel.contains(fullscreenElement)) {
+    const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+    if (typeof exitFullscreen === 'function') {
+      try {
+        const exitRequest = exitFullscreen.call(document);
+        if (exitRequest && typeof exitRequest.catch === 'function') {
+          exitRequest.catch(error => console.warn('No se pudo salir de pantalla completa al cerrar el cuento:', error));
+        }
+      } catch (error) {
+        console.warn('No se pudo salir de pantalla completa al cerrar el cuento:', error);
+      }
+    } else {
+      console.warn('El navegador no permite salir de pantalla completa al cerrar el cuento.');
+    }
+  }
   panel.querySelectorAll('audio, video').forEach(player => {
     player.pause();
     player.removeAttribute('src');
@@ -308,6 +324,46 @@ function limpiarReproductoresCuento() {
     player.src = 'about:blank';
     player.removeAttribute('src');
   });
+}
+
+function actualizarBotonesPantallaCompleta() {
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  document.querySelectorAll('.exclusive-fullscreen-toggle').forEach(button => {
+    const resource = button.closest('.exclusive-resource');
+    const isFullscreen = Boolean(resource && fullscreenElement && resource.contains(fullscreenElement));
+    button.textContent = isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
+    button.setAttribute('aria-pressed', String(isFullscreen));
+  });
+}
+
+document.addEventListener('fullscreenchange', actualizarBotonesPantallaCompleta);
+document.addEventListener('webkitfullscreenchange', actualizarBotonesPantallaCompleta);
+
+async function cambiarPantallaCompleta(resource, status) {
+  status.textContent = '';
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  const isFullscreen = Boolean(fullscreenElement && resource.contains(fullscreenElement));
+  const action = isFullscreen
+    ? document.exitFullscreen || document.webkitExitFullscreen
+    : resource.requestFullscreen || resource.webkitRequestFullscreen;
+
+  if (typeof action !== 'function') {
+    status.textContent = isFullscreen
+      ? 'No se pudo salir de pantalla completa en este navegador.'
+      : 'La pantalla completa no está disponible en este navegador.';
+    return;
+  }
+
+  try {
+    await action.call(isFullscreen ? document : resource);
+    actualizarBotonesPantallaCompleta();
+  } catch (error) {
+    const message = isFullscreen
+      ? 'No se pudo salir de pantalla completa.'
+      : 'No se pudo activar pantalla completa.';
+    console.warn(message, error);
+    status.textContent = message;
+  }
 }
 
 function errorExpirada() {
@@ -1028,13 +1084,33 @@ function renderCuentoExclusivo() {
     if (!src) return;
     section.hidden = false;
     renderPortadaExclusiva(coverSelector, coverPath, `Carátula de ${title}`);
+    const playerContainer = $(playerSelector);
     const audio = document.createElement('audio');
     audio.className = 'exclusive-audio';
     audio.controls = true;
     audio.preload = 'none';
+    audio.setAttribute('controlsList', 'nodownload');
     audio.src = src;
     audio.setAttribute('aria-label', `Reproducir ${title}: ${book.title}`);
-    $(playerSelector).append(audio);
+    const preventContextMenu = event => event.preventDefault();
+    audio.addEventListener('contextmenu', preventContextMenu);
+    playerContainer.addEventListener('contextmenu', preventContextMenu);
+
+    const controls = document.createElement('div');
+    controls.className = 'exclusive-audio-controls';
+    const fullscreenButton = document.createElement('button');
+    fullscreenButton.className = 'btn btn-ghost exclusive-fullscreen-toggle';
+    fullscreenButton.type = 'button';
+    fullscreenButton.textContent = 'Pantalla completa';
+    fullscreenButton.setAttribute('aria-pressed', 'false');
+    fullscreenButton.addEventListener('click', () => cambiarPantallaCompleta(section, status));
+    controls.append(fullscreenButton);
+
+    const status = document.createElement('p');
+    status.className = 'exclusive-audio-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    playerContainer.append(audio, controls, status);
   };
   addAudioPlayer(
     music, '#exclusive-music-cover', '#exclusive-music-player',
