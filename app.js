@@ -600,22 +600,37 @@ function renderBibliotecasMultimedia(libros) {
   const musicGrid = $('#grid-musica'), videoGrid = $('#grid-videos'), podcastsGrid = $('#grid-podcasts');
   const videos = Sesion.get()?.videos || {};
 
-  const createCard = (libro, title, duration, portada = null) => {
+  const createCard = (libro, title, duration, portada = null, fallbackPortada = false) => {
     const unlocked = estaDesbloqueado(libro);
     const card = document.createElement('article');
     card.className = unlocked ? 'card-media' : 'card-media is-locked';
     card.dataset.id = libro.id;
 
-    if (typeof portada === 'string' && portada.trim()) {
+    if ((typeof portada === 'string' && portada.trim()) || fallbackPortada) {
       const cover = document.createElement('div');
       cover.className = 'media-cover';
-      const image = document.createElement('img');
-      image.alt = `Portada de ${libro.title}`;
-      image.loading = 'lazy';
-      image.addEventListener('load', () => cover.classList.add('has-image'));
-      image.addEventListener('error', () => image.remove());
-      image.src = safeAssetUrl(portada);
-      cover.append(image);
+      if (fallbackPortada) {
+        const fallback = document.createElement('span');
+        fallback.className = 'media-cover-fallback';
+        fallback.textContent = 'Carátula no disponible';
+        cover.append(fallback);
+      }
+      if (typeof portada === 'string' && portada.trim()) {
+        const image = document.createElement('img');
+        image.alt = `Carátula de ${title}`;
+        image.loading = fallbackPortada ? 'eager' : 'lazy';
+        image.addEventListener('load', () => cover.classList.add('has-image'));
+        image.addEventListener('error', () => {
+          image.remove();
+          cover.classList.remove('has-image');
+        }, { once: true });
+        try {
+          image.src = safeAssetUrl(portada);
+          cover.append(image);
+        } catch {
+          if (!fallbackPortada) throw new Error(`Portada inválida para «${title}».`);
+        }
+      }
       card.append(cover);
     }
 
@@ -671,7 +686,9 @@ function renderBibliotecasMultimedia(libros) {
       musicGrid.append(card);
     }
     if (libro.podcast) {
-      const { card, unlocked } = createCard(libro, libro.podcast.title, libro.podcast.duration, libro.podcast.portada);
+      const { card, unlocked } = createCard(
+        libro, libro.podcast.title, libro.podcast.duration, libro.podcast.portada, true
+      );
       if (unlocked && recursoFirmadoDisponible(libro, 'podcast')) {
         addPlayer(card, libro, RUTA_PODCAST, libro.podcast.title);
       }

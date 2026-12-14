@@ -96,7 +96,7 @@
       "podcast": {
         "title": "Aprendiendo a leer con el volcán Yucamani",
         "duration": "05:13",
-        "portada": null
+        "portada": "portadaspodcast/queso-fresco/portada.jpg"
       }
     },
     {
@@ -126,7 +126,7 @@
       "podcast": {
         "title": "Lectura del cuento: La abuela Yanira y su aguayo",
         "duration": "05:43",
-        "portada": null
+        "portada": "portadaspodcast/tejido-abuela/portada.jpg"
       }
     },
     {
@@ -206,7 +206,7 @@
       "podcast": {
         "title": "Lectura del día: El gran lago azul",
         "duration": "05:04",
-        "portada": null
+        "portada": "portadaspodcast/secreto-totora/portada.jpg"
       }
     },
     {
@@ -236,7 +236,7 @@
       "podcast": {
         "title": "Lectura del día: La pequeña vicuña Quilla",
         "duration": "05:23",
-        "portada": null
+        "portada": "portadaspodcast/vicuna-killa/portada.jpg"
       }
     },
     {
@@ -316,7 +316,7 @@
       "podcast": {
         "title": "Lectura del día: El desfile",
         "duration": "05:38",
-        "portada": null
+        "portada": "portadaspodcast/ritmo-desfile/portada.jpg"
       }
     },
     {

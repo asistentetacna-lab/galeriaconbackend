@@ -223,6 +223,7 @@ select.icon{padding:0 .5rem;background:var(--r-bg)}
 .media-cover{position:relative;display:grid;place-items:center;align-self:stretch;width:100%;aspect-ratio:1;overflow:hidden;border-radius:0;background:var(--green);color:#fff;text-align:center;font:600 1rem/1.3 var(--serif)}
 .media-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media-cover.has-image span{display:none}
+.media-cover-fallback{padding:1rem}
 .card-media audio{display:block;width:calc(100% - 2rem);max-width:100%;margin:0 1rem}
 .video-thumbnail{position:relative;display:grid;place-items:center;width:calc(100% - 2rem);aspect-ratio:16/9;overflow:hidden;margin:0 1rem;border-radius:10px;background:var(--line);color:var(--muted);text-align:center}
 .video-thumbnail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
