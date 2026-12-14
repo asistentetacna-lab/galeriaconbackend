@@ -119,6 +119,11 @@ function mostrarMiniaturaVimeo(card, title, videoUrl) {
   preview.append(image);
   card.append(preview);
 
+  if (!videoUrl) {
+    fallback.textContent = 'Miniatura no disponible';
+    return;
+  }
+
   obtenerMiniaturaVimeo(videoUrl).then(thumbnail => {
     if (preview.isConnected) image.src = thumbnail;
   }).catch(() => {
@@ -674,12 +679,12 @@ function renderBibliotecasMultimedia(libros) {
     }
     if (libro.free) continue;   // la muestra no tiene video
     const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null);
+    const src = [videos[libro.id], libro.video?.src, VIDEOS_VIMEO[libro.id]]
+      .map(urlVimeo)
+      .find(value => value && playerUrlVimeo(value));
+    mostrarMiniaturaVimeo(card, libro.title, src);
     if (unlocked) {
-      const src = [videos[libro.id], libro.video?.src, VIDEOS_VIMEO[libro.id]]
-        .map(urlVimeo)
-        .find(value => value && playerUrlVimeo(value));
       if (src) {
-        mostrarMiniaturaVimeo(card, libro.title, src);
         const wrapper = document.createElement('div');
         wrapper.className = 'video-wrapper';
         const frame = document.createElement('iframe');
