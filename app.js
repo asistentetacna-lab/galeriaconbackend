@@ -7,6 +7,21 @@ const CONFIG = {
   MARGEN_RENOVACION_MS: 60000
 };
 
+const VIDEOS_VIMEO = {
+  "bandera-roja-blanca": "https://vimeo.com/1250999536?share=copy&fl=sv&fe=ci",
+  "fruta-dulce-tablero": "https://vimeo.com/1250999640?share=copy&fl=sv&fe=ci",
+  "marraqueta-tibia": "https://vimeo.com/1250999379?share=copy&fl=sv&fe=ci",
+  "papita-pachamama": "https://vimeo.com/1250999767?share=copy&fl=sv&fe=ci",
+  "piedras-del-sol": "https://vimeo.com/1250999523?share=copy&fl=sv&fe=ci",
+  "queso-fresco": "https://vimeo.com/1250999070?share=copy&fl=sv&fe=ci",
+  "ritmo-desfile": "https://vimeo.com/1250999068?share=copy&fl=sv&fe=ci",
+  "secreto-totora": "https://vimeo.com/1250999378?share=copy&fl=sv&fe=ci",
+  "tarkeada-tarata": "https://vimeo.com/1250999764?share=copy&fl=sv&fe=ci",
+  "tejido-abuela": "https://vimeo.com/1250999069?share=copy&fl=sv&fe=ci",
+  "vendimia-pocollay": "https://vimeo.com/1250999643?share=copy&fl=sv&fe=ci",
+  "vicuna-killa": "https://vimeo.com/1250999067?share=copy&fl=sv&fe=ci"
+};
+
 const RUTA_EPUB = 'cuento.epub';
 const RUTA_MUSICA = 'audio/banda-sonora.mp3';
 const RUTA_PODCAST = 'podcast/podcast.mp3';
@@ -40,6 +55,23 @@ function urlVimeo(value) {
   return ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(url.hostname.toLowerCase())
     ? url.href
     : '';
+}
+
+function playerUrlVimeo(value) {
+  const href = urlVimeo(value);
+  if (!href) return '';
+  const url = new URL(href);
+  if (url.hostname.toLowerCase() === 'player.vimeo.com') {
+    return /^\/video\/\d+/.test(url.pathname) ? url.href : '';
+  }
+  const partes = url.pathname.split('/').filter(Boolean);
+  const indiceId = partes.findIndex(parte => /^\d+$/.test(parte));
+  if (indiceId < 0) return '';
+
+  const player = new URL(`https://player.vimeo.com/video/${partes[indiceId]}`);
+  const hash = url.searchParams.get('h') || partes[indiceId + 1];
+  if (hash && /^[a-zA-Z0-9_-]+$/.test(hash)) player.searchParams.set('h', hash);
+  return player.href;
 }
 
 function obtenerMiniaturaVimeo(videoUrl) {
@@ -643,7 +675,9 @@ function renderBibliotecasMultimedia(libros) {
     if (libro.free) continue;   // la muestra no tiene video
     const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null);
     if (unlocked) {
-      const src = urlVimeo(videos[libro.id] || libro.video?.src);
+      const src = [videos[libro.id], libro.video?.src, VIDEOS_VIMEO[libro.id]]
+        .map(urlVimeo)
+        .find(value => value && playerUrlVimeo(value));
       if (src) {
         mostrarMiniaturaVimeo(card, libro.title, src);
         const wrapper = document.createElement('div');
@@ -654,7 +688,7 @@ function renderBibliotecasMultimedia(libros) {
         frame.allow = 'fullscreen; picture-in-picture';
         // La página usa "no-referrer"; el reproductor necesita conocer el dominio para autorizar el video.
         frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.src = src;
+        frame.src = playerUrlVimeo(src);
         wrapper.append(frame);
         card.append(wrapper);
       } else {
