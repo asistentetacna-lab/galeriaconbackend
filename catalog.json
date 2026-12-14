@@ -1,25 +1,6 @@
 {
   "books": [
     {
-      "id": "muestra",
-      "title": "TODO: título del cuento de muestra",
-      "author": "Psicólogo José Granda Cortez",
-      "tag": "Lectura Fácil · Cultura andina",
-      "category": "tacna",
-      "grade": "segundo",
-      "gradeLabel": "segundo",
-      "free": true,
-      "price": 0,
-      "isNew": false,
-      "src": "muestra/cuento.epub",
-      "portada": null,
-      "music": {
-        "title": "TODO",
-        "src": "muestra/audio/banda-sonora.mp3",
-        "portada": null
-      }
-    },
-    {
       "id": "piedras-del-sol",
       "title": "Las piedras del sol y el bastón de Darío",
       "author": "Psicólogo José Granda Cortez",
