@@ -501,40 +501,38 @@ function renderBibliotecasMultimedia(libros) {
   const musicGrid = $('#grid-musica'), videoGrid = $('#grid-videos'), podcastsGrid = $('#grid-podcasts');
   const videos = Sesion.get()?.videos || {};
 
-  const createCard = (libro, title, duration) => {
+  const createCard = (libro, title, duration, portada = null) => {
     const unlocked = estaDesbloqueado(libro);
     const card = document.createElement('article');
     card.className = unlocked ? 'card-media' : 'card-media is-locked';
     card.dataset.id = libro.id;
 
-    const cover = document.createElement('div');
-    cover.className = 'media-cover';
-    const fallback = document.createElement('span');
-    fallback.textContent = libro.title;
-    cover.append(fallback);
-    if (libro.cover) {
+    if (typeof portada === 'string' && portada.trim()) {
+      const cover = document.createElement('div');
+      cover.className = 'media-cover';
       const image = document.createElement('img');
       image.alt = `Portada de ${libro.title}`;
       image.loading = 'lazy';
       image.addEventListener('load', () => cover.classList.add('has-image'));
       image.addEventListener('error', () => image.remove());
-      image.src = libro.cover;
+      image.src = safeAssetUrl(portada);
       cover.append(image);
-    }
-    if (!unlocked) {
-      const lock = document.createElement('span');
-      lock.className = 'lock-badge';
-      lock.setAttribute('role', 'img');
-      lock.setAttribute('aria-label', 'Bloqueado');
-      lock.textContent = '🔒';
-      cover.append(lock);
+      card.append(cover);
     }
 
     const heading = document.createElement('h2');
-    heading.textContent = title;
+    if (!unlocked) {
+      const lock = document.createElement('span');
+      lock.className = 'media-lock-badge';
+      lock.setAttribute('role', 'img');
+      lock.setAttribute('aria-label', 'Bloqueado');
+      lock.textContent = '🔒 ';
+      heading.append(lock);
+    }
+    heading.append(document.createTextNode(title));
     const book = document.createElement('p');
     book.textContent = libro.title;
-    card.append(cover, heading, book);
+    card.append(heading, book);
     if (duration) {
       const length = document.createElement('p');
       length.textContent = `Duración: ${duration}`;
@@ -567,21 +565,21 @@ function renderBibliotecasMultimedia(libros) {
   podcastsGrid.replaceChildren();
   for (const libro of libros) {
     if (libro.music) {
-      const { card, unlocked } = createCard(libro, libro.music.title);
+      const { card, unlocked } = createCard(libro, libro.music.title, null, libro.music.portada);
       if (unlocked && (libro.free ? Boolean(libro.music.src) : recursoFirmadoDisponible(libro, 'bandaSonora'))) {
         addPlayer(card, libro, RUTA_MUSICA, libro.music.title);
       }
       musicGrid.append(card);
     }
     if (libro.podcast) {
-      const { card, unlocked } = createCard(libro, libro.podcast.title, libro.podcast.duration);
+      const { card, unlocked } = createCard(libro, libro.podcast.title, libro.podcast.duration, libro.podcast.portada);
       if (unlocked && recursoFirmadoDisponible(libro, 'podcast')) {
         addPlayer(card, libro, RUTA_PODCAST, libro.podcast.title);
       }
       podcastsGrid.append(card);
     }
     if (libro.free) continue;   // la muestra no tiene video
-    const { card, unlocked } = createCard(libro, `Video: ${libro.title}`);
+    const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null);
     if (unlocked) {
       const src = httpsUrl(videos[libro.id]);
       if (src) {

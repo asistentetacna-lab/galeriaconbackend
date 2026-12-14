@@ -12,10 +12,11 @@
       "price": 0,
       "isNew": false,
       "src": "muestra/cuento.epub",
-      "cover": "portadas/muestra.jpg",
+      "portada": null,
       "music": {
         "title": "TODO",
-        "src": "muestra/audio/banda-sonora.mp3"
+        "src": "muestra/audio/banda-sonora.mp3",
+        "portada": null
       }
     },
     {
@@ -35,8 +36,12 @@
         "bandaSonora": "piedras-del-sol/audio/banda-sonora.mp3",
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Bajo el sol de Miculla"
+        "title": "Bajo el sol de Miculla",
+        "portada": null
       }
     },
     {
@@ -56,8 +61,12 @@
         "bandaSonora": null,
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Corazón de tierra"
+        "title": "Corazón de tierra",
+        "portada": null
       }
     },
     {
@@ -77,12 +86,17 @@
         "bandaSonora": "queso-fresco/audio/banda-sonora.mp3",
         "podcast": "queso-fresco/podcast/podcast.mp3"
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "El cántaro de Luz"
+        "title": "El cántaro de Luz",
+        "portada": null
       },
       "podcast": {
         "title": "Aprendiendo a leer con el volcán Yucamani",
-        "duration": "05:13"
+        "duration": "05:13",
+        "portada": null
       }
     },
     {
@@ -102,12 +116,17 @@
         "bandaSonora": null,
         "podcast": "tejido-abuela/podcast/podcast.mp3"
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "El latido del aguayo"
+        "title": "El latido del aguayo",
+        "portada": null
       },
       "podcast": {
         "title": "Lectura del cuento: La abuela Yanira y su aguayo",
-        "duration": "05:43"
+        "duration": "05:43",
+        "portada": null
       }
     },
     {
@@ -127,8 +146,12 @@
         "bandaSonora": "fruta-dulce-tablero/audio/banda-sonora.mp3",
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "El sol en el Mercado Grau"
+        "title": "El sol en el Mercado Grau",
+        "portada": null
       }
     },
     {
@@ -148,8 +171,12 @@
         "bandaSonora": null,
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "El tambor de lana roja"
+        "title": "El tambor de lana roja",
+        "portada": null
       }
     },
     {
@@ -169,12 +196,17 @@
         "bandaSonora": null,
         "podcast": "secreto-totora/podcast/podcast.mp3"
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Jilata en el lago de oro"
+        "title": "Jilata en el lago de oro",
+        "portada": null
       },
       "podcast": {
         "title": "Lectura del día: El gran lago azul",
-        "duration": "05:04"
+        "duration": "05:04",
+        "portada": null
       }
     },
     {
@@ -194,12 +226,17 @@
         "bandaSonora": "vicuna-killa/audio/banda-sonora.mp3",
         "podcast": "vicuna-killa/podcast/podcast.mp3"
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Killa la pequeña vicuña"
+        "title": "Killa la pequeña vicuña",
+        "portada": null
       },
       "podcast": {
         "title": "Lectura del día: La pequeña vicuña Quilla",
-        "duration": "05:23"
+        "duration": "05:23",
+        "portada": null
       }
     },
     {
@@ -219,8 +256,12 @@
         "bandaSonora": "marraqueta-tibia/audio/banda-sonora.mp3",
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "La amistad de mil colores"
+        "title": "La amistad de mil colores",
+        "portada": null
       }
     },
     {
@@ -240,8 +281,12 @@
         "bandaSonora": "vendimia-pocollay/audio/banda-sonora.mp3",
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "La vendimia en Pocollay"
+        "title": "La vendimia en Pocollay",
+        "portada": null
       }
     },
     {
@@ -261,12 +306,17 @@
         "bandaSonora": "ritmo-desfile/audio/banda-sonora.mp3",
         "podcast": "ritmo-desfile/podcast/podcast.mp3"
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Marchamos con el corazón"
+        "title": "Marchamos con el corazón",
+        "portada": null
       },
       "podcast": {
         "title": "Lectura del día: El desfile",
-        "duration": "05:38"
+        "duration": "05:38",
+        "portada": null
       }
     },
     {
@@ -286,8 +336,12 @@
         "bandaSonora": "bandera-roja-blanca/audio/banda-sonora.mp3",
         "podcast": null
       },
+      "video": {
+        "portada": null
+      },
       "music": {
-        "title": "Rojo y blanco bajo el sol"
+        "title": "Rojo y blanco bajo el sol",
+        "portada": null
       }
     }
   ]
