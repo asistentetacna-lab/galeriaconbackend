@@ -909,6 +909,31 @@ function updateUserStatus() {
   document.dispatchEvent(new Event('library:unlocked'));
 }
 
+function renderPortadaExclusiva(selector, ruta, titulo, portadaLibro = false) {
+  if (typeof ruta !== 'string' || !ruta.trim()) return;
+  const slot = $(selector);
+  const cover = document.createElement('div');
+  cover.className = `media-cover exclusive-cover${portadaLibro ? ' is-book-cover' : ''}`;
+  const fallback = document.createElement('span');
+  fallback.className = 'media-cover-fallback';
+  fallback.textContent = 'Portada no disponible';
+  const image = document.createElement('img');
+  image.alt = titulo;
+  image.loading = 'lazy';
+  image.addEventListener('load', () => {
+    cover.classList.add('has-image');
+    fallback.hidden = true;
+  }, { once: true });
+  image.addEventListener('error', () => {
+    image.remove();
+    cover.classList.remove('has-image');
+    fallback.hidden = false;
+  }, { once: true });
+  cover.append(fallback, image);
+  slot.replaceChildren(cover);
+  image.src = safeAssetUrl(ruta);
+}
+
 function renderCuentoExclusivo() {
   limpiarReproductoresCuento();
   const panel = $('#exclusive-story');
@@ -922,9 +947,10 @@ function renderCuentoExclusivo() {
   const resetSection = selector => {
     const section = $(selector);
     const heading = section.querySelector('h2');
-    const player = section.querySelector('.exclusive-player');
-    player?.replaceChildren();
-    section.replaceChildren(heading, ...(player ? [player] : []));
+    const containers = [...section.querySelectorAll('.exclusive-cover-slot, .exclusive-player')]
+      .filter(container => container.parentElement === section);
+    containers.forEach(container => container.replaceChildren());
+    section.replaceChildren(heading, ...containers);
     section.hidden = true;
     return section;
   };
@@ -947,6 +973,7 @@ function renderCuentoExclusivo() {
 
   if (recursoFirmadoDisponible(book, 'epub')) {
     epub.hidden = false;
+    renderPortadaExclusiva('#exclusive-epub-cover', book.cover, `Portada de ${book.title}`, true);
     const button = document.createElement('button');
     button.className = 'btn btn-main';
     button.type = 'button';
@@ -993,11 +1020,12 @@ function renderCuentoExclusivo() {
     }
   }
 
-  const addAudioPlayer = (section, playerSelector, type, title) => {
+  const addAudioPlayer = (section, coverSelector, playerSelector, type, title, coverPath) => {
     if (type === 'podcast' && (!book.podcast || book.privados?.podcast === null)) return;
     const src = urlFirmadaRecurso(book, type);
     if (!src) return;
     section.hidden = false;
+    renderPortadaExclusiva(coverSelector, coverPath, `Carátula de ${title}`);
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
@@ -1005,8 +1033,14 @@ function renderCuentoExclusivo() {
     audio.setAttribute('aria-label', `Reproducir ${title}: ${book.title}`);
     $(playerSelector).append(audio);
   };
-  addAudioPlayer(music, '#exclusive-music-player', 'bandaSonora', book.music?.title || 'Banda sonora');
-  addAudioPlayer(podcast, '#exclusive-podcast-player', 'podcast', book.podcast?.title || 'Podcast');
+  addAudioPlayer(
+    music, '#exclusive-music-cover', '#exclusive-music-player',
+    'bandaSonora', book.music?.title || 'Banda sonora', book.music?.portada
+  );
+  addAudioPlayer(
+    podcast, '#exclusive-podcast-cover', '#exclusive-podcast-player',
+    'podcast', book.podcast?.title || 'Podcast', book.podcast?.portada
+  );
 
   if (epub.hidden && video.hidden && music.hidden && podcast.hidden) {
     status.textContent = 'Los recursos de este cuento todavía no están disponibles.';
