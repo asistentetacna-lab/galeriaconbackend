@@ -91,6 +91,7 @@ h2{font:600 1.5rem/1.2 var(--serif);margin:0 0 1rem}
 .toc{width:min(340px,85vw);overflow:auto;background:var(--r-bar);border-right:1px solid var(--r-line);padding:1rem;z-index:6}
 .toc[hidden]{display:none}
 @media (max-width:720px){.toc{position:absolute;inset:0 auto 0 0;box-shadow:4px 0 24px #0005}}
+@media (min-width:561px) and (max-width:720px){.r-body.toc-open .toc{position:relative;inset:auto;flex:0 0 min(250px,40vw);width:min(250px,40vw);box-shadow:none}}
 .toc ol{list-style:none;margin:0;padding:0 0 0 .9rem}
 .toc>ol{padding:0}
 .toc button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--r-ink);padding:.6rem .5rem;min-height:44px;font:inherit;border-radius:8px;cursor:pointer}

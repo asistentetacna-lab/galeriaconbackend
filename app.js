@@ -1445,7 +1445,7 @@ const Voice = (() => {
 
 /* ========== Módulo Lector (epub.js) ========== */
 const Reader = (() => {
-  const dlg = $('#reader'), tocEl = $('#toc'), btnToc = $('#btn-toc'), btnFlow = $('#btn-flow');
+  const dlg = $('#reader'), tocEl = $('#toc'), readerBody = $('.r-body', dlg), btnToc = $('#btn-toc'), btnFlow = $('#btn-flow');
   /* Temas NATIVOS de epub.js (themes.register / themes.select), sin filtros de inversión.
      epub.js añade al <body> del iframe la clase del tema activo (p. ej. "dark"); por eso cada regla va
      acotada con body.<tema> y cambiar de tema nunca deja reglas de otro tema activas. */
@@ -1616,6 +1616,7 @@ const Reader = (() => {
   }
   function toggleToc(show = tocEl.hidden) {
     tocEl.hidden = !show; btnToc.setAttribute('aria-expanded', String(show));
+    readerBody.classList.toggle('toc-open', show);
     if (show) tocEl.querySelector('button')?.focus(); else btnToc.focus();
     rendition?.resize();
   }
@@ -1645,7 +1646,7 @@ const Reader = (() => {
     dlg.setAttribute('aria-label', 'Lector: ' + rec.title);
     if (!dlg.open) dlg.showModal();
     applyTheme(prefs.theme); flowLabel();
-    tocEl.hidden = true; btnToc.setAttribute('aria-expanded', 'false');
+    tocEl.hidden = true; readerBody.classList.remove('toc-open'); btnToc.setAttribute('aria-expanded', 'false');
     tocEl.replaceChildren();
     $('#bar-fill').style.width = '0'; $('#pct').textContent = '0 %';
     announce('Cargando cuento…');
@@ -1702,6 +1703,7 @@ const Reader = (() => {
     turno++;
     libroActual = null;
     Voice.reset();   // OBLIGATORIO al cerrar: detiene audio/TTS y revoca las URLs de audio
+    tocEl.hidden = true; readerBody.classList.remove('toc-open'); btnToc.setAttribute('aria-expanded', 'false');
     if (dlg.open) dlg.close();
     rendition?.destroy(); book?.destroy(); rendition = book = null;
     $('#viewer').replaceChildren();
