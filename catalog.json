@@ -41,7 +41,7 @@
       },
       "music": {
         "title": "Bajo el sol de Miculla",
-        "portada": null
+        "portada": "portadasbanda/piedras-del-sol/portada.jpg"
       }
     },
     {
@@ -66,7 +66,7 @@
       },
       "music": {
         "title": "Corazón de tierra",
-        "portada": null
+        "portada": "portadasbanda/papita-pachamama/portada.jpg"
       }
     },
     {
@@ -91,7 +91,7 @@
       },
       "music": {
         "title": "El cántaro de Luz",
-        "portada": null
+        "portada": "portadasbanda/queso-fresco/portada.jpg"
       },
       "podcast": {
         "title": "Aprendiendo a leer con el volcán Yucamani",
@@ -121,7 +121,7 @@
       },
       "music": {
         "title": "El latido del aguayo",
-        "portada": null
+        "portada": "portadasbanda/tejido-abuela/portada.jpg"
       },
       "podcast": {
         "title": "Lectura del cuento: La abuela Yanira y su aguayo",
@@ -151,7 +151,7 @@
       },
       "music": {
         "title": "El sol en el Mercado Grau",
-        "portada": null
+        "portada": "portadasbanda/fruta-dulce-tablero/portada.jpg"
       }
     },
     {
@@ -176,7 +176,7 @@
       },
       "music": {
         "title": "El tambor de lana roja",
-        "portada": null
+        "portada": "portadasbanda/tarkeada-tarata/portada.jpg"
       }
     },
     {
@@ -201,7 +201,7 @@
       },
       "music": {
         "title": "Jilata en el lago de oro",
-        "portada": null
+        "portada": "portadasbanda/secreto-totora/portada.jpg"
       },
       "podcast": {
         "title": "Lectura del día: El gran lago azul",
@@ -231,7 +231,7 @@
       },
       "music": {
         "title": "Killa la pequeña vicuña",
-        "portada": null
+        "portada": "portadasbanda/vicuna-killa/portada.jpg"
       },
       "podcast": {
         "title": "Lectura del día: La pequeña vicuña Quilla",
@@ -261,7 +261,7 @@
       },
       "music": {
         "title": "La amistad de mil colores",
-        "portada": null
+        "portada": "portadasbanda/marraqueta-tibia/portada.jpg"
       }
     },
     {
@@ -286,7 +286,7 @@
       },
       "music": {
         "title": "La vendimia en Pocollay",
-        "portada": null
+        "portada": "portadasbanda/vendimia-pocollay/portada.jpg"
       }
     },
     {
@@ -311,7 +311,7 @@
       },
       "music": {
         "title": "Marchamos con el corazón",
-        "portada": null
+        "portada": "portadasbanda/ritmo-desfile/portada.jpg"
       },
       "podcast": {
         "title": "Lectura del día: El desfile",
@@ -341,7 +341,7 @@
       },
       "music": {
         "title": "Rojo y blanco bajo el sol",
-        "portada": null
+        "portada": "portadasbanda/bandera-roja-blanca/portada.jpg"
       }
     }
   ]
