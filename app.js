@@ -937,9 +937,11 @@ function renderPortadaExclusiva(selector, ruta, titulo, portadaLibro = false) {
 function renderCuentoExclusivo() {
   limpiarReproductoresCuento();
   const panel = $('#exclusive-story');
+  const resourceGrid = $('#exclusive-resources');
   const cuentoId = cuentoSesionExclusivo();
   panel.hidden = !cuentoId;
   $('#catalog-view').hidden = Boolean(cuentoId);
+  resourceGrid.dataset.resourceCount = '0';
   if (!cuentoId) return;
 
   const book = Gallery.get(cuentoId);
@@ -1027,6 +1029,7 @@ function renderCuentoExclusivo() {
     section.hidden = false;
     renderPortadaExclusiva(coverSelector, coverPath, `Carátula de ${title}`);
     const audio = document.createElement('audio');
+    audio.className = 'exclusive-audio';
     audio.controls = true;
     audio.preload = 'none';
     audio.src = src;
@@ -1041,6 +1044,13 @@ function renderCuentoExclusivo() {
     podcast, '#exclusive-podcast-cover', '#exclusive-podcast-player',
     'podcast', book.podcast?.title || 'Podcast', book.podcast?.portada
   );
+
+  const visibleResources = [epub, video, music, podcast].filter(section => !section.hidden);
+  resourceGrid.dataset.resourceCount = String(visibleResources.length);
+  [epub, video, music, podcast].forEach(section => section.classList.remove('is-last-visible'));
+  if (visibleResources.length) {
+    visibleResources[visibleResources.length - 1].classList.add('is-last-visible');
+  }
 
   if (epub.hidden && video.hidden && music.hidden && podcast.hidden) {
     status.textContent = 'Los recursos de este cuento todavía no están disponibles.';
