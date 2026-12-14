@@ -33,6 +33,7 @@
       "portada": "portadas/piedras-del-sol/portada.jpg",
       "privados": {
         "epub": "piedras-del-sol/Las_piedras_del_sol_y_el_baston_de_Dario.epub",
+        "videoCuento": null,
         "bandaSonora": "piedras-del-sol/audio/banda-sonora.mp3",
         "podcast": null
       },
@@ -58,6 +59,7 @@
       "portada": "portadas/papita-pachamama/portada.jpg",
       "privados": {
         "epub": "papita-pachamama/La_papita_de_la_Pachamama.epub",
+        "videoCuento": null,
         "bandaSonora": null,
         "podcast": null
       },
@@ -83,6 +85,7 @@
       "portada": "portadas/queso-fresco/portada.jpg",
       "privados": {
         "epub": "queso-fresco/El_queso_fresco_bajo_el_volcan_Yucamani.epub",
+        "videoCuento": null,
         "bandaSonora": "queso-fresco/audio/banda-sonora.mp3",
         "podcast": "queso-fresco/podcast/podcast.mp3"
       },
@@ -113,6 +116,7 @@
       "portada": "portadas/tejido-abuela/portada.jpg",
       "privados": {
         "epub": "tejido-abuela/El_tejido_de_la_abuela_Yanira.epub",
+        "videoCuento": null,
         "bandaSonora": null,
         "podcast": "tejido-abuela/podcast/podcast.mp3"
       },
@@ -143,6 +147,7 @@
       "portada": "portadas/fruta-dulce-tablero/portada.jpg",
       "privados": {
         "epub": "fruta-dulce-tablero/La_fruta_dulce_y_el_tablero_de_Mateo.epub",
+        "videoCuento": null,
         "bandaSonora": "fruta-dulce-tablero/audio/banda-sonora.mp3",
         "podcast": null
       },
@@ -168,6 +173,7 @@
       "portada": "portadas/tarkeada-tarata/portada.jpg",
       "privados": {
         "epub": "tarkeada-tarata/La_tarkeada_en_Tarata.epub",
+        "videoCuento": null,
         "bandaSonora": null,
         "podcast": null
       },
@@ -193,6 +199,7 @@
       "portada": "portadas/secreto-totora/portada.jpg",
       "privados": {
         "epub": "secreto-totora/El_secreto_de_la_totora.epub",
+        "videoCuento": null,
         "bandaSonora": null,
         "podcast": "secreto-totora/podcast/podcast.mp3"
       },
@@ -223,6 +230,7 @@
       "portada": "portadas/vicuna-killa/portada.jpg",
       "privados": {
         "epub": "vicuna-killa/La_vicuna_Killa_y_el_condor.epub",
+        "videoCuento": null,
         "bandaSonora": "vicuna-killa/audio/banda-sonora.mp3",
         "podcast": "vicuna-killa/podcast/podcast.mp3"
       },
@@ -253,6 +261,7 @@
       "portada": "portadas/marraqueta-tibia/portada.jpg",
       "privados": {
         "epub": "marraqueta-tibia/La_marraqueta_tibia_y_la_rampa_de_Ana.epub",
+        "videoCuento": null,
         "bandaSonora": "marraqueta-tibia/audio/banda-sonora.mp3",
         "podcast": null
       },
@@ -278,6 +287,7 @@
       "portada": "portadas/vendimia-pocollay/portada.jpg",
       "privados": {
         "epub": "vendimia-pocollay/La_vendimia_y_las_orejeras_de_Gabriel.epub",
+        "videoCuento": null,
         "bandaSonora": "vendimia-pocollay/audio/banda-sonora.mp3",
         "podcast": null
       },
@@ -303,6 +313,7 @@
       "portada": "portadas/ritmo-desfile/portada.jpg",
       "privados": {
         "epub": "ritmo-desfile/El_ritmo_del_desfile_y_la_ayuda_de_Valeria.epub",
+        "videoCuento": null,
         "bandaSonora": "ritmo-desfile/audio/banda-sonora.mp3",
         "podcast": "ritmo-desfile/podcast/podcast.mp3"
       },
@@ -333,6 +344,7 @@
       "portada": "portadas/bandera-roja-blanca/portada.jpg",
       "privados": {
         "epub": "bandera-roja-blanca/La_bandera_roja_y_blanca_en_el_Paseo_Civico.epub",
+        "videoCuento": null,
         "bandaSonora": "bandera-roja-blanca/audio/banda-sonora.mp3",
         "podcast": null
       },

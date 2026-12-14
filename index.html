@@ -47,6 +47,35 @@
       </div>
     </header>
     <p id="session-status" class="status session-status" role="status" aria-live="polite"></p>
+    <section id="exclusive-story" class="exclusive-story" aria-labelledby="exclusive-title" hidden>
+      <header class="exclusive-header">
+        <div>
+          <p class="exclusive-kicker">Tu cuento comprado</p>
+          <h1 id="exclusive-title"></h1>
+          <p id="exclusive-summary"></p>
+        </div>
+        <button id="btn-back-catalog" class="btn btn-ghost" type="button">Volver al catálogo</button>
+      </header>
+      <p id="exclusive-status" class="status" role="status" aria-live="polite"></p>
+      <div class="exclusive-resources">
+        <section id="exclusive-epub" class="exclusive-resource" aria-labelledby="exclusive-epub-title" hidden>
+          <h2 id="exclusive-epub-title">Cuento EPUB3</h2>
+        </section>
+        <section id="exclusive-video" class="exclusive-resource" aria-labelledby="exclusive-video-title" hidden>
+          <h2 id="exclusive-video-title">Video cuento</h2>
+          <div id="exclusive-video-player" class="exclusive-player"></div>
+        </section>
+        <section id="exclusive-music" class="exclusive-resource" aria-labelledby="exclusive-music-title" hidden>
+          <h2 id="exclusive-music-title">Banda sonora</h2>
+          <div id="exclusive-music-player" class="exclusive-player"></div>
+        </section>
+        <section id="exclusive-podcast" class="exclusive-resource" aria-labelledby="exclusive-podcast-title" hidden>
+          <h2 id="exclusive-podcast-title">Podcast</h2>
+          <div id="exclusive-podcast-player" class="exclusive-player"></div>
+        </section>
+      </div>
+    </section>
+    <div id="catalog-view">
     <section class="carousel-container" role="region" aria-roledescription="carrusel" aria-labelledby="carousel-title">
       <div class="carousel-heading">
         <h1 id="carousel-title">Novedades y Próximos Lanzamientos</h1>
@@ -158,6 +187,7 @@
       <h1>Biblioteca de Podcast</h1>
       <div id="grid-podcasts" class="grid-media" aria-label="Pódcast de los cuentos"></div>
     </section>
+    </div>
     </div>
   </main>
 

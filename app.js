@@ -25,6 +25,7 @@ const VIDEOS_VIMEO = {
 const RUTA_EPUB = 'cuento.epub';
 const RUTA_MUSICA = 'audio/banda-sonora.mp3';
 const RUTA_PODCAST = 'podcast/podcast.mp3';
+const TIPOS_RECURSO_PRIVADO = ['epub', 'videoCuento', 'bandaSonora', 'podcast'];
 const MENSAJE_EXPIRADA = 'Tu sesión expiró. Vuelve a ingresar.';
 
 /* ========== Utilidades ========== */
@@ -139,6 +140,7 @@ const Almacen = {
   clear() { try { sessionStorage.clear(); } catch {} },
 };
 let sesionEnMemoria = null;
+let mostrarCatalogoCompleto = false;
 
 /* ========== Sesión ========== */
 const Sesion = {
@@ -153,6 +155,16 @@ const Sesion = {
   clear() { sesionEnMemoria = null; Almacen.remove(this.clave); },
 };
 
+function cuentoSesionExclusivo() {
+  if (mostrarCatalogoCompleto) return null;
+  const sesion = Sesion.get();
+  if (!sesion) return null;
+  const cuentoId = typeof sesion.cuento_id === 'string' && sesion.cuento_id.trim()
+    ? sesion.cuento_id.trim()
+    : sesion.cuentos.length === 1 ? sesion.cuentos[0] : null;
+  return cuentoId && sesion.cuentos.includes(cuentoId) ? cuentoId : null;
+}
+
 let rutasPrivadasPromise;
 async function rutasPrivadasCatalogo() {
   rutasPrivadasPromise ||= (async () => {
@@ -160,11 +172,15 @@ async function rutasPrivadasCatalogo() {
     if (!response.ok) throw new Error(`No se pudo cargar el catálogo (${response.status}).`);
     const catalogo = await response.json();
     if (!Array.isArray(catalogo.books)) throw new Error('El catálogo debe incluir una lista "books".');
-    return [...new Set(catalogo.books.flatMap(book =>
-      Object.values(book.privados || {})
-        .filter(route => typeof route === 'string' && route.trim())
-        .map(route => route.trim())
-    ))];
+    return catalogo.books.flatMap(book => {
+      if (typeof book.id !== 'string' || !book.id.trim()) return [];
+      const recurso = { cuentoId: book.id.trim() };
+      for (const tipo of TIPOS_RECURSO_PRIVADO) {
+        const ruta = book.privados?.[tipo];
+        if (typeof ruta === 'string' && ruta.trim()) recurso[tipo] = ruta.trim();
+      }
+      return Object.keys(recurso).length > 1 ? [recurso] : [];
+    });
   })().catch(error => {
     rutasPrivadasPromise = null;
     throw error;
@@ -192,10 +208,16 @@ async function pedirAcceso(email, codigo) {
     error.status = res.status;
     throw error;
   }
+  const cuentos = Array.isArray(data.cuentos) ? data.cuentos : [];
+  const cuentoId = typeof data.cuento_id === 'string' && data.cuento_id.trim()
+    ? data.cuento_id.trim()
+    : cuentos.length === 1 ? cuentos[0] : null;
   return {
     email, codigo,
-    cuentos: Array.isArray(data.cuentos) ? data.cuentos : [],
+    cuento_id: cuentoId,
+    cuentos: cuentoId ? [cuentoId] : cuentos,
     urls: data.urls || {},
+    urlsFirmadas: data.urlsFirmadas || {},
     videos: data.videos || {},
     expira: pedido + (Number(data.expira_en) || 900) * 1000,
   };
@@ -215,9 +237,10 @@ async function sesionVigente({ forzar = false } = {}) {
       const nueva = await pedirAcceso(actual.email, actual.codigo);
       if (generacion !== generacionSesion) return Sesion.get();
       Sesion.set(nueva);
-      // Solo se vuelve a dibujar si cambió lo desbloqueado, para no cortar el audio en curso.
-      const firma = s => JSON.stringify([[...s.cuentos].sort(), s.videos]);
-      if (firma(nueva) !== firma(actual)) refrescarVista();
+      const firma = s => JSON.stringify([[...s.cuentos].sort(), s.videos, s.cuento_id]);
+      const urlsExclusivasCambiaron = Boolean(cuentoSesionExclusivo())
+        && JSON.stringify(nueva.urls) !== JSON.stringify(actual.urls);
+      if (firma(nueva) !== firma(actual) || urlsExclusivasCambiaron) refrescarVista();
       return nueva;
     } catch (error) {
       if (generacion !== generacionSesion) return Sesion.get();
@@ -232,6 +255,8 @@ async function sesionVigente({ forzar = false } = {}) {
 
 function cerrarSesion() {
   generacionSesion++;
+  mostrarCatalogoCompleto = false;
+  limpiarReproductoresCuento();
   Pista.detener();
   Reader.close();
   Sesion.clear();
@@ -259,8 +284,30 @@ function urlRecurso(book, ruta) {
 }
 
 function recursoFirmadoDisponible(book, tipo) {
+  return Boolean(urlFirmadaRecurso(book, tipo));
+}
+
+function urlFirmadaRecurso(book, tipo) {
+  const sesion = Sesion.get();
+  const urlPorTipo = sesion?.urlsFirmadas?.[tipo]?.[book.id];
+  if (typeof urlPorTipo === 'string' && urlPorTipo) return urlPorTipo;
   const path = book.privados?.[tipo];
-  return typeof path === 'string' && Boolean(path.trim()) && Boolean(Sesion.get()?.urls?.[path]);
+  return typeof path === 'string' && path.trim() ? sesion?.urls?.[path] || '' : '';
+}
+
+function limpiarReproductoresCuento() {
+  const panel = $('#exclusive-story');
+  if (!panel) return;
+  panel.querySelectorAll('audio, video').forEach(player => {
+    player.pause();
+    player.removeAttribute('src');
+    player.querySelectorAll('source').forEach(source => source.removeAttribute('src'));
+    player.load();
+  });
+  panel.querySelectorAll('iframe').forEach(player => {
+    player.src = 'about:blank';
+    player.removeAttribute('src');
+  });
 }
 
 function errorExpirada() {
@@ -525,7 +572,10 @@ const Gallery = (() => {
     coverUrls.clear();
     grid.replaceChildren(...[...books.values()].map(card));
     buildGradeOptions(); applyFilter();
-    renderBibliotecasMultimedia([...books.values()]);
+    const cuentoId = cuentoSesionExclusivo();
+    const librosMultimedia = [...books.values()].filter(book => !cuentoId || book.id === cuentoId);
+    renderBibliotecasMultimedia(librosMultimedia);
+    renderCuentoExclusivo();
   }
 
   function buildGradeOptions() {
@@ -845,14 +895,122 @@ function openAccessDialog(mode = 'login', aviso = '') {
 
 /* Sin sesión se ven la portada de inicio y el catálogo bloqueado; con sesión, solo la biblioteca. */
 function updateUserStatus() {
-  const conSesion = Boolean(Sesion.get());
+  const sesion = Sesion.get();
+  const conSesion = Boolean(sesion);
+  const vistaExclusiva = Boolean(conSesion && cuentoSesionExclusivo());
   $('#landing').hidden = conSesion;
   $('#library').hidden = false;
   $('#library').classList.toggle('con-portada', !conSesion);
   $('#btn-logout').hidden = !conSesion;
-  $('.skip').href = conSesion ? '#t-cat' : '#landing-title';
+  $('#catalog-view').hidden = vistaExclusiva;
+  $('#exclusive-story').hidden = !vistaExclusiva;
+  $('.skip').href = vistaExclusiva ? '#exclusive-title' : conSesion ? '#t-cat' : '#landing-title';
   if (!conSesion) $('#session-status').textContent = '';
   document.dispatchEvent(new Event('library:unlocked'));
+}
+
+function renderCuentoExclusivo() {
+  limpiarReproductoresCuento();
+  const panel = $('#exclusive-story');
+  const cuentoId = cuentoSesionExclusivo();
+  panel.hidden = !cuentoId;
+  $('#catalog-view').hidden = Boolean(cuentoId);
+  if (!cuentoId) return;
+
+  const book = Gallery.get(cuentoId);
+  const status = $('#exclusive-status');
+  const resetSection = selector => {
+    const section = $(selector);
+    const heading = section.querySelector('h2');
+    const player = section.querySelector('.exclusive-player');
+    player?.replaceChildren();
+    section.replaceChildren(heading, ...(player ? [player] : []));
+    section.hidden = true;
+    return section;
+  };
+  const epub = resetSection('#exclusive-epub');
+  const video = resetSection('#exclusive-video');
+  const music = resetSection('#exclusive-music');
+  const podcast = resetSection('#exclusive-podcast');
+  status.textContent = '';
+  if (!book) {
+    $('#exclusive-title').textContent = 'Cuento no disponible';
+    $('#exclusive-summary').textContent = '';
+    status.textContent = 'No se encontró el cuento asociado a este acceso.';
+    status.classList.add('err');
+    return;
+  }
+
+  status.classList.remove('err');
+  $('#exclusive-title').textContent = book.title;
+  $('#exclusive-summary').textContent = book.description || '';
+
+  if (recursoFirmadoDisponible(book, 'epub')) {
+    epub.hidden = false;
+    const button = document.createElement('button');
+    button.className = 'btn btn-main';
+    button.type = 'button';
+    button.textContent = '📖 Leer cuento';
+    button.addEventListener('click', event => Reader.open(book, event.currentTarget));
+    epub.append(button);
+  }
+
+  const videoPath = book.privados?.videoCuento;
+  const videoUrl = typeof videoPath === 'string' && videoPath.trim()
+    ? urlFirmadaRecurso(book, 'videoCuento')
+    : '';
+  if (videoUrl) {
+    video.hidden = false;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'video-wrapper';
+    const player = document.createElement('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'metadata';
+    player.src = videoUrl;
+    player.setAttribute('aria-label', `Video cuento: ${book.title}`);
+    wrapper.append(player);
+    $('#exclusive-video-player').append(wrapper);
+  } else if (!(typeof videoPath === 'string' && videoPath.trim())) {
+    const videoSource = [
+      Sesion.get()?.videos?.[book.id],
+      book.video?.src,
+      VIDEOS_VIMEO[book.id],
+    ].map(urlVimeo).find(Boolean);
+    const playerUrl = videoSource ? playerUrlVimeo(videoSource) : '';
+    if (playerUrl) {
+      video.hidden = false;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'video-wrapper';
+      const player = document.createElement('iframe');
+      player.src = playerUrl;
+      player.title = `Video cuento: ${book.title}`;
+      player.loading = 'lazy';
+      player.allow = 'autoplay; fullscreen; picture-in-picture';
+      player.referrerPolicy = 'no-referrer';
+      wrapper.append(player);
+      $('#exclusive-video-player').append(wrapper);
+    }
+  }
+
+  const addAudioPlayer = (section, playerSelector, type, title) => {
+    if (type === 'podcast' && (!book.podcast || book.privados?.podcast === null)) return;
+    const src = urlFirmadaRecurso(book, type);
+    if (!src) return;
+    section.hidden = false;
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = src;
+    audio.setAttribute('aria-label', `Reproducir ${title}: ${book.title}`);
+    $(playerSelector).append(audio);
+  };
+  addAudioPlayer(music, '#exclusive-music-player', 'bandaSonora', book.music?.title || 'Banda sonora');
+  addAudioPlayer(podcast, '#exclusive-podcast-player', 'podcast', book.podcast?.title || 'Podcast');
+
+  if (epub.hidden && video.hidden && music.hidden && podcast.hidden) {
+    status.textContent = 'Los recursos de este cuento todavía no están disponibles.';
+  }
 }
 
 function refrescarVista() {
@@ -875,6 +1033,13 @@ function initAcceso() {
   $('#btn-library').addEventListener('click', () => abrirEnlace(enlaceBiblioteca()));
   $('#btn-buy-library').href = enlaceBiblioteca();
   $('#btn-logout').addEventListener('click', () => { cerrarSesion(); window.scrollTo(0, 0); });
+  $('#btn-back-catalog').addEventListener('click', () => {
+    limpiarReproductoresCuento();
+    mostrarCatalogoCompleto = true;
+    refrescarVista();
+    $('#tab-btn-libros').click();
+    $('#t-cat').scrollIntoView({ block: 'start' });
+  });
 
   code.addEventListener('input', () => {
     const { selectionStart, selectionEnd } = code;
@@ -898,6 +1063,7 @@ function initAcceso() {
     try {
       const sesion = await pedirAcceso(correo, codigo);
       generacionSesion++;
+      mostrarCatalogoCompleto = false;
       Sesion.set(sesion);
       form.reset();
       $('#modal-auth').close();
