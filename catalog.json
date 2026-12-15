@@ -98,7 +98,7 @@
       "privados": {
         "epub": "tejido-abuela/El_tejido_de_la_abuela_Yanira.epub",
         "videoCuento": null,
-        "bandaSonora": null,
+        "bandaSonora": "tejido-abuela/audio/banda-sonora.mp3",
         "podcast": "tejido-abuela/podcast/podcast.mp3"
       },
       "video": {
@@ -155,7 +155,7 @@
       "privados": {
         "epub": "tarkeada-tarata/La_tarkeada_en_Tarata.epub",
         "videoCuento": null,
-        "bandaSonora": null,
+        "bandaSonora": "tarkeada-tarata/audio/banda-sonora.mp3",
         "podcast": null
       },
       "video": {

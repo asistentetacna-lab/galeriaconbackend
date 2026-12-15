@@ -433,7 +433,7 @@ async function parseEpub(file, metadata) {
     ...metadata,
     title: metadata.title || title || metadata.id,
     author: metadata.author || author || '',
-    description: metadata.description || description || 'Cuento infantil interactivo.',
+    description: metadata.description || description || '',
     file: blob,
     coverBlob,
   };
@@ -470,7 +470,7 @@ const Gallery = (() => {
       book.src = book.free ? safeAssetUrl(book.src) : '';
       book.cover = book.portada ? safeAssetUrl(book.portada) : book.cover ? safeAssetUrl(book.cover) : '';
       if (book.free && book.music?.src) book.music.src = safeAssetUrl(book.music.src);
-      book.description ||= 'Cuento infantil interactivo.';
+      book.description ||= '';
       book.author ||= '';
       book.tag ||= 'Cuento';
       book.category = String(book.category || 'variados').trim().toLowerCase();
@@ -536,7 +536,7 @@ const Gallery = (() => {
         <div class="card-body">
           <h3>${escapeHtml(b.title)}</h3>
           ${b.tag ? `<span class="tag">${escapeHtml(b.tag)}</span>` : ''}
-          <p class="sum">${escapeHtml(b.description || '')}</p>
+          ${b.description ? `<p class="sum">${escapeHtml(b.description)}</p>` : ''}
           ${price}
           <div class="card-actions">
             ${actions}
@@ -743,7 +743,7 @@ function renderBibliotecasMultimedia(libros) {
   podcastsGrid.replaceChildren();
   for (const libro of libros) {
     if (libro.music) {
-      const { card, unlocked } = createCard(libro, libro.music.title, null, libro.music.portada);
+      const { card, unlocked } = createCard(libro, libro.music.title, null, libro.music.portada, false, false);
       if (unlocked && (libro.free ? Boolean(libro.music.src) : recursoFirmadoDisponible(libro, 'bandaSonora'))) {
         addPlayer(card, libro, RUTA_MUSICA, libro.music.title);
       }
