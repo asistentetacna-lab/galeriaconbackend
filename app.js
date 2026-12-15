@@ -661,7 +661,7 @@ function renderBibliotecasMultimedia(libros) {
   const musicGrid = $('#grid-musica'), videoGrid = $('#grid-videos'), podcastsGrid = $('#grid-podcasts');
   const videos = Sesion.get()?.videos || {};
 
-  const createCard = (libro, title, duration, portada = null, fallbackPortada = false) => {
+  const createCard = (libro, title, duration, portada = null, fallbackPortada = false, showBookTitle = true) => {
     const unlocked = estaDesbloqueado(libro);
     const card = document.createElement('article');
     card.className = unlocked ? 'card-media' : 'card-media is-locked';
@@ -705,9 +705,12 @@ function renderBibliotecasMultimedia(libros) {
       heading.append(lock);
     }
     heading.append(document.createTextNode(title));
-    const book = document.createElement('p');
-    book.textContent = libro.title;
-    card.append(heading, book);
+    card.append(heading);
+    if (showBookTitle) {
+      const book = document.createElement('p');
+      book.textContent = libro.title;
+      card.append(book);
+    }
     if (duration) {
       const length = document.createElement('p');
       length.textContent = `Duración: ${duration}`;
@@ -756,7 +759,7 @@ function renderBibliotecasMultimedia(libros) {
       podcastsGrid.append(card);
     }
     if (libro.free) continue;   // la muestra no tiene video
-    const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null);
+    const { card, unlocked } = createCard(libro, `Video: ${libro.title}`, null, libro.video?.portada ?? null, false, false);
     const src = [videos[libro.id], libro.video?.src, VIDEOS_VIMEO[libro.id]]
       .map(urlVimeo)
       .find(value => value && playerUrlVimeo(value));
