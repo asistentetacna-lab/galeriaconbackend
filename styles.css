@@ -62,7 +62,7 @@ h2{font:600 1.5rem/1.2 var(--serif);margin:0 0 1rem}
 
 /* Lector */
 .reader{--r-bg:#fff;--r-ink:#1e293b;--r-bar:#f1f1ee;--r-line:#c9c9c2;--r-accent:#24402f;
-  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;
+  position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:100vh;max-height:100dvh;margin:0;padding:0;border:0;overflow:hidden;
   background:var(--r-bg);color:var(--r-ink);flex-direction:column}
 .reader[open]{display:flex}
 .reader[data-theme=sepia]{--r-bg:#f4ecd8;--r-ink:#3c2f1f;--r-bar:#e8dcbf;--r-line:#b9a878;--r-accent:#5b3d12}
@@ -307,3 +307,52 @@ select.icon{padding:0 .5rem;background:var(--r-bg)}
 #library.con-portada .library-top{margin-top:2rem}
 .plan-alt{font-size:.95rem;color:var(--muted)}
 #access-plan .btn{width:100%}
+
+#library.con-sesion .carousel-container,#library.con-sesion .filters-section{display:none}
+#main.con-sesion{padding-bottom:clamp(.25rem,1vh,.5rem)}
+#library.con-sesion .library-top{margin-bottom:.5rem}
+#library.con-sesion .media-tabs{margin-bottom:.5rem}
+#library.con-sesion .cat-head{margin-bottom:.55rem}
+#library.con-sesion .catalog-intro{display:none}
+#library.con-sesion #catalogo{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),260px));justify-content:center;align-items:stretch;gap:clamp(.55rem,1.4vw,1rem)}
+#library.con-sesion #catalogo[data-access-count="1"]{grid-template-columns:minmax(0,260px)}
+#library.con-sesion #catalogo[data-access-count="2"]{grid-template-columns:repeat(2,minmax(0,260px))}
+#library.con-sesion #catalogo[data-access-count="3"]{grid-template-columns:repeat(3,minmax(0,260px))}
+#library.con-sesion #catalogo[data-access-count="4"]{grid-template-columns:repeat(4,minmax(0,260px))}
+#library.con-sesion #catalogo>li{min-width:0}
+#library.con-sesion #catalogo>li{width:100%;max-width:260px;justify-self:center}
+#library.con-sesion .cover{height:clamp(142px,30vh,250px);height:clamp(142px,30dvh,250px);aspect-ratio:auto;padding:.35rem}
+#library.con-sesion .cover img{object-fit:contain}
+#library.con-sesion .card-body{gap:.35rem;padding:.65rem .75rem .75rem}
+#library.con-sesion .card h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.2}
+#library.con-sesion .tag{font-size:.75rem}
+#library.con-sesion .sum{-webkit-line-clamp:2;line-clamp:2;font-size:.85rem}
+#library.con-sesion .price{margin:0;font-size:1rem}
+#library.con-sesion .card-actions .btn{min-height:40px;padding:.4rem .7rem}
+@media (max-width:600px){
+  #library.con-sesion #catalogo{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),240px))}
+}
+@media (min-width:561px) and (max-width:720px){
+  #library.con-sesion #catalogo[data-access-count="1"]{grid-template-columns:minmax(0,260px)}
+  #library.con-sesion #catalogo[data-access-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #library.con-sesion #catalogo[data-access-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #library.con-sesion #catalogo[data-access-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #library.con-sesion #catalogo>li{max-width:none}
+  #library.con-sesion .cover{height:clamp(84px,17vh,120px);height:clamp(84px,17dvh,120px)}
+  #library.con-sesion .card-body{gap:.25rem;padding:.45rem}
+  #library.con-sesion .card h3{font-size:clamp(.82rem,1.45vw,.95rem);line-height:1.15}
+  #library.con-sesion .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem}
+  #library.con-sesion .sum{display:none}
+  #library.con-sesion .price{font-size:.9rem}
+  #library.con-sesion .card-actions .btn{min-height:36px;padding:.3rem .5rem;font-size:.85rem}
+}
+@media (max-width:380px){
+  #library.con-sesion .cover{height:clamp(125px,25vh,180px);height:clamp(125px,25dvh,180px)}
+}
+@media (max-width:560px){
+  #library.con-sesion #catalogo[data-access-count="1"],
+  #library.con-sesion #catalogo[data-access-count="2"],
+  #library.con-sesion #catalogo[data-access-count="3"],
+  #library.con-sesion #catalogo[data-access-count="4"]{grid-template-columns:minmax(0,240px)}
+  #library.con-sesion #catalogo>li{max-width:240px}
+}

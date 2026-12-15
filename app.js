@@ -157,12 +157,20 @@ const Sesion = {
 
 function cuentoSesionExclusivo() {
   if (mostrarCatalogoCompleto) return null;
+  const cuentos = cuentosSesionPermitidos();
+  return cuentos?.length === 1 ? cuentos[0] : null;
+}
+
+function cuentosSesionPermitidos() {
   const sesion = Sesion.get();
   if (!sesion) return null;
-  const cuentoId = typeof sesion.cuento_id === 'string' && sesion.cuento_id.trim()
-    ? sesion.cuento_id.trim()
-    : sesion.cuentos.length === 1 ? sesion.cuentos[0] : null;
-  return cuentoId && sesion.cuentos.includes(cuentoId) ? cuentoId : null;
+  const cuentos = [...new Set(sesion.cuentos
+    .filter(cuento => typeof cuento === 'string' && cuento.trim())
+    .map(cuento => cuento.trim()))];
+  if (!cuentos.length && typeof sesion.cuento_id === 'string' && sesion.cuento_id.trim()) {
+    cuentos.push(sesion.cuento_id.trim());
+  }
+  return cuentos;
 }
 
 let rutasPrivadasPromise;
@@ -208,14 +216,16 @@ async function pedirAcceso(email, codigo) {
     error.status = res.status;
     throw error;
   }
-  const cuentos = Array.isArray(data.cuentos) ? data.cuentos : [];
+  const cuentos = Array.isArray(data.cuentos)
+    ? [...new Set(data.cuentos.filter(cuento => typeof cuento === 'string' && cuento.trim()).map(cuento => cuento.trim()))]
+    : [];
   const cuentoId = typeof data.cuento_id === 'string' && data.cuento_id.trim()
     ? data.cuento_id.trim()
     : cuentos.length === 1 ? cuentos[0] : null;
   return {
     email, codigo,
     cuento_id: cuentoId,
-    cuentos: cuentoId ? [cuentoId] : cuentos,
+    cuentos: cuentos.length ? cuentos : cuentoId ? [cuentoId] : [],
     urls: data.urls || {},
     urlsFirmadas: data.urlsFirmadas || {},
     videos: data.videos || {},
@@ -626,18 +636,20 @@ const Gallery = (() => {
   function render() {
     coverUrls.forEach(url => URL.revokeObjectURL(url));
     coverUrls.clear();
-    grid.replaceChildren(...[...books.values()].map(card));
-    buildGradeOptions(); applyFilter();
-    const cuentoId = cuentoSesionExclusivo();
-    const librosMultimedia = [...books.values()].filter(book => !cuentoId || book.id === cuentoId);
-    renderBibliotecasMultimedia(librosMultimedia);
+    const permitidos = cuentosSesionPermitidos();
+    const librosVisibles = [...books.values()].filter(book => !permitidos || permitidos.includes(book.id));
+    if (permitidos) grid.dataset.accessCount = String(librosVisibles.length);
+    else delete grid.dataset.accessCount;
+    grid.replaceChildren(...librosVisibles.map(card));
+    buildGradeOptions(librosVisibles); applyFilter();
+    renderBibliotecasMultimedia(librosVisibles);
     renderCuentoExclusivo();
   }
 
-  function buildGradeOptions() {
+  function buildGradeOptions(librosVisibles) {
     const selected = gradeSel.value;
     const known = new Set([...gradeSel.options].map(option => option.value));
-    const grades = new Map([...books.values()]
+    const grades = new Map(librosVisibles
       .filter(book => !known.has(book.grade))
       .map(book => [book.grade, book.gradeLabel]));
     const extra = [...grades].map(([value, label]) => new Option(label, value));
@@ -660,9 +672,10 @@ const Gallery = (() => {
       const ok = Boolean(matches);
       li.hidden = !ok; if (ok) shown++;
     }
-    count.textContent = !books.size ? '' : shown === books.size ? `${books.size} cuentos` : `${shown} de ${books.size} cuentos`;
-    filters.hidden = !books.size;
-    empty.textContent = books.size
+    const total = grid.children.length;
+    count.textContent = !total ? '' : shown === total ? `${total} ${total === 1 ? 'cuento' : 'cuentos'}` : `${shown} de ${total} cuentos`;
+    filters.hidden = !total || Boolean(cuentosSesionPermitidos());
+    empty.textContent = total
       ? 'No hay cuentos que coincidan con los filtros seleccionados.'
       : 'No hay cuentos disponibles todavía.';
     empty.hidden = shown > 0;
@@ -955,8 +968,10 @@ function updateUserStatus() {
   const conSesion = Boolean(sesion);
   const vistaExclusiva = Boolean(conSesion && cuentoSesionExclusivo());
   $('#landing').hidden = conSesion;
+  $('#main').classList.toggle('con-sesion', conSesion);
   $('#library').hidden = false;
   $('#library').classList.toggle('con-portada', !conSesion);
+  $('#library').classList.toggle('con-sesion', conSesion);
   $('#btn-logout').hidden = !conSesion;
   $('#catalog-view').hidden = vistaExclusiva;
   $('#exclusive-story').hidden = !vistaExclusiva;
@@ -1543,6 +1558,16 @@ const Reader = (() => {
     + 'html.epub-single-view body{width:100%;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important}'
     + 'html.epub-single-view body>main{width:100%;min-height:0!important;margin:0!important}'
     + 'html.epub-single-view .cover-page{font-size:1.1em}'
+    + 'html.epub-single-view .cover-page{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vh,12px);width:100%;height:var(--rh,600px)!important;max-height:var(--rh,600px)!important;min-height:0!important;padding:clamp(8px,2vh,16px)!important;overflow:auto!important}'
+    + 'html.epub-single-view .cover-page .cover-box{box-sizing:border-box;display:flex;flex:0 1 auto;align-items:center;justify-content:center;width:100%;height:auto!important;max-height:calc(var(--rh,600px)*.44)!important;min-height:0!important;margin:0!important;padding:.2em}'
+    + 'html.epub-single-view .cover-page .cover-box img.cover-img{display:block;width:auto!important;height:auto!important;max-width:min(100%,520px)!important;max-height:calc(var(--rh,600px)*.42)!important;object-fit:contain}'
+    + 'html.epub-single-view .cover-page .cover-header{box-sizing:border-box;flex:0 0 auto;width:100%;max-width:100%;padding:0!important;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .cover-page .cover-header h1{max-width:100%;font-size:clamp(1em,3.2vh,1.3em)!important;line-height:1.15;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .station1-page{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%!important;max-width:100%;min-width:0;min-height:0!important;padding:clamp(8px,2vh,18px) clamp(10px,3vw,24px)!important;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .station1-card{box-sizing:border-box;width:min(100%,42rem)!important;max-width:100%!important;min-width:0;margin:0 auto!important;padding:clamp(.75rem,3vw,1.5rem)!important;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .station1-card h2{max-width:100%;font-size:clamp(1em,4vw,1.5em)!important;line-height:1.2;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .station1-card p{max-width:100%;overflow-wrap:anywhere}'
+    + 'html.epub-single-view .station1-video{display:inline-flex;box-sizing:border-box;max-width:100%;white-space:normal!important;text-align:center;overflow-wrap:anywhere}'
     + 'html.epub-single-view .station1-page,html.epub-single-view .station-page,html.epub-single-view .route-page{font-size:1em!important;min-height:0!important}'
     + 'html.epub-single-view .credit-page{font-size:1.2em}'
     + 'html.epub-single-view .route-page{width:92%!important;gap:clamp(8px,1.5vh,14px);justify-content:center}'
