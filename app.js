@@ -1221,7 +1221,13 @@ const clock = v => { v = (v || '0').trim(); return v.includes(':') ? v.split(':'
 
 async function loadOverlays(buf) {
   const zip = await JSZip.loadAsync(buf);
-  const parse = async p => new DOMParser().parseFromString(await zip.file(p).async('text'), 'application/xml');
+  const parse = async p => {
+    const file = zip.file(p);
+    if (!file) throw new Error(`No se encontró el archivo EPUB: ${p}`);
+    const doc = new DOMParser().parseFromString(await file.async('text'), 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error(`XML inválido en el EPUB: ${p}`);
+    return doc;
+  };
   const resolve = (href, base) => decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1));
   const opfPath = (await parse('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path');
   const dir = opfPath.replace(/[^/]*$/, '');
@@ -1232,15 +1238,27 @@ async function loadOverlays(buf) {
   for (const it of items) {
     const mo = byId[it.getAttribute('media-overlay')]; if (!mo) continue;
     const smilPath = dir + mo.getAttribute('href'), smil = await parse(smilPath);
-    const pars = []; let audioPath = null;
+    const pars = [], audioPaths = new Set();
     smil.querySelectorAll('par').forEach(par => {
       const t = par.querySelector('text'), a = par.querySelector('audio'); if (!t || !a) return;
-      audioPath = resolve(a.getAttribute('src'), smilPath);
-      pars.push({ id: t.getAttribute('src').split('#')[1], start: clock(a.getAttribute('clipBegin')), end: clock(a.getAttribute('clipEnd')) });
+      const textSrc = t.getAttribute('src') || '';
+      const fragmentIndex = textSrc.lastIndexOf('#');
+      if (fragmentIndex < 0) throw new Error(`El SMIL ${smilPath} no identifica un fragmento de texto.`);
+      const audioPath = resolve(a.getAttribute('src'), smilPath);
+      audioPaths.add(audioPath);
+      pars.push({
+        href: resolve(textSrc.slice(0, fragmentIndex), smilPath),
+        id: textSrc.slice(fragmentIndex + 1),
+        start: clock(a.getAttribute('clipBegin')),
+        end: clock(a.getAttribute('clipEnd')),
+      });
     });
-    if (!pars.length || !zip.file(audioPath)) continue;
+    if (!pars.length) continue;
+    if (audioPaths.size !== 1) throw new Error(`El SMIL ${smilPath} debe usar un solo archivo de audio.`);
+    const audioPath = [...audioPaths][0], audioFile = zip.file(audioPath);
+    if (!audioFile) throw new Error(`No se encontró el audio del SMIL: ${audioPath}`);
     const ext = audioPath.split('.').pop().toLowerCase();
-    map.set(it.getAttribute('href'), { pars, url: null, blob: async () => new Blob([await zip.file(audioPath).async('arraybuffer')], { type: mime[ext] || 'audio/mpeg' }) });
+    map.set(it.getAttribute('href'), { pars, url: null, blob: async () => new Blob([await audioFile.async('arraybuffer')], { type: mime[ext] || 'audio/mpeg' }) });
   }
   return map;
 }
@@ -1248,12 +1266,20 @@ async function loadOverlays(buf) {
 const Voice = (() => {
   const btn = $('#btn-voice'), rate = $('#voice-rate'), auto = $('#voice-auto'), info = $('#voice-info');
   const audio = new Audio(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ctx = null, overlays = new Map(), cur = null, raf = 0, activeId = null, playing = false, advancing = false, utter = null, speechRun = 0;
+  let ctx = null, overlays = new Map(), cur = null, raf = 0, activeId = null, playing = false, advancingTo = null, playRun = 0, utter = null, speechRun = 0;
 
-  const key = h => { for (const k of overlays.keys()) if (h && (h === k || h.endsWith('/' + k) || k.endsWith('/' + h))) return k; };
-  const norm = h => key(h) || h;
+  const path = h => decodeURIComponent((h || '').split('#')[0]).replace(/^\/+/, '');
+  const key = h => {
+    const href = path(h);
+    for (const k of overlays.keys()) {
+      const overlayHref = path(k);
+      if (href && (href === overlayHref || href.endsWith('/' + overlayHref) || overlayHref.endsWith('/' + href))) return k;
+    }
+  };
+  const norm = h => key(h) || path(h);
   // epub.js crea su gestor de vistas de forma asíncrona: antes de la primera página estas llamadas pueden fallar.
   const here = () => { try { return ctx?.rendition.currentLocation()?.start?.href; } catch { return undefined; } };
+  const hereKey = () => key(here());
   const contents = () => { try { return ctx?.rendition.getContents()[0]; } catch { return undefined; } };
 
   function pickBestGoogleVoice(lang) {
@@ -1339,20 +1365,39 @@ const Voice = (() => {
     el.classList.add('mo-active', '-epub-media-overlay-active'); follow(el, c);
   }
   function tick() {
+    if (!playing || !cur?.ov) return;
     const t = audio.currentTime, p = cur.ov.pars.find(p => t >= p.start && t < p.end);
-    if (p && p.id !== activeId) mark(p.id);
+    if (p && p.id !== activeId && norm(p.href) === norm(here())) mark(p.id);
     raf = requestAnimationFrame(tick);
   }
-  async function playSection(k) {
+  async function playSection(k, run = ++playRun) {
     const ov = overlays.get(k);
+    if (!ov) throw new Error(`No se encontró narración para ${k}`);
     if (!cur || cur.href !== k) {
+      audio.pause();
       ov.url ||= URL.createObjectURL(await ov.blob());
+      if (run !== playRun || hereKey() !== k) return;
       cur = { href: k, ov };
-      await new Promise(r => { audio.onloadedmetadata = r; audio.src = ov.url; });
+      await new Promise((resolve, reject) => {
+        const cleanup = () => {
+          audio.removeEventListener('loadedmetadata', loaded);
+          audio.removeEventListener('error', failed);
+        };
+        const loaded = () => { cleanup(); resolve(); };
+        const failed = () => { cleanup(); reject(new Error(`No se pudo cargar el audio de ${k}`)); };
+        audio.addEventListener('loadedmetadata', loaded, { once: true });
+        audio.addEventListener('error', failed, { once: true });
+        audio.src = ov.url;
+        audio.load();
+      });
+      if (run !== playRun || hereKey() !== k) return;
       audio.currentTime = ov.pars[0].start;
     }
+    if (run !== playRun || hereKey() !== k) return;
     audio.playbackRate = +rate.value;
-    await audio.play(); setPlaying(true); cancelAnimationFrame(raf); tick();
+    await audio.play();
+    if (run !== playRun || hereKey() !== k) { audio.pause(); return; }
+    setPlaying(true); cancelAnimationFrame(raf); tick();
   }
   function speak() {
     const c = contents(); if (!c || !('speechSynthesis' in window)) return;
@@ -1399,27 +1444,43 @@ const Voice = (() => {
       speechSynthesis.speak(u);
     }
 
+    playRun++;
+    advancingTo = null;
+    audio.pause();
+    cancelAnimationFrame(raf);
     cur = { href: norm(here()) };
     setPlaying(true);
     speakNextSentence();
   }
-  function pause() { speechRun++; audio.pause(); utter = null; speechSynthesis.cancel(); cancelAnimationFrame(raf); setPlaying(false); }
+  function pause() { playRun++; advancingTo = null; speechRun++; audio.pause(); utter = null; speechSynthesis.cancel(); cancelAnimationFrame(raf); setPlaying(false); }
   function stop() { pause(); mark(null); cur = null; }
 
   audio.onended = async () => {
-    if (!ctx) return;
+    const finished = cur, run = playRun;
+    if (!ctx || !finished?.ov) return;
+    if (hereKey() !== finished.href) { stop(); return; }
     cancelAnimationFrame(raf); mark(null);
     if (!auto.checked) return setPlaying(false);
-    let s = ctx.book.spine.get(cur.href)?.next();
+    const spineItems = ctx.book.spine.spineItems || [];
+    const currentIndex = spineItems.findIndex(item => key(item.href) === finished.href);
+    let s = currentIndex >= 0 ? spineItems[currentIndex].next() : ctx.book.spine.get(finished.href)?.next();
     while (s && !key(s.href)) s = s.next();
     if (!s) return setPlaying(false);
-    advancing = true;
-    try { cur = null; await ctx.rendition.display(s.href); await playSection(key(s.href)); }
-    catch (e) { console.error(e); setPlaying(false); } finally { advancing = false; }
+    const nextKey = key(s.href);
+    advancingTo = nextKey;
+    try {
+      await ctx.rendition.display(s.href);
+      if (run !== playRun || hereKey() !== nextKey) return;
+      advancingTo = null;
+      cur = null;
+      await playSection(nextKey, run);
+    } catch (e) { console.error(e); setPlaying(false); }
+    finally { if (advancingTo === nextKey) advancingTo = null; }
   };
   btn.onclick = () => {
     if (playing) return pause();
-    const k = key(here());
+    const k = hereKey();
+    if (cur && cur.href !== (k || norm(here()))) stop();
     Promise.resolve().then(() => k ? playSection(k) : speak())
       .catch(e => { console.error(e); info.textContent = 'No se pudo reproducir la narración.'; setPlaying(false); });
   };
@@ -1435,7 +1496,9 @@ const Voice = (() => {
     /** Se llama en cada 'relocated'. Si la escena visible ya no es la que sonaba (flechas, teclado o índice),
         se detiene lo anterior (audio SMIL o TTS) y se vuelve a detectar qué narración tiene la escena nueva. */
     onRelocated(loc) {
-      if (!advancing && cur && norm(loc.start.href) !== cur.href) stop();  // 1) pausar y soltar la escena anterior
+      const locationHref = norm(loc.start.href);
+      if (advancingTo && locationHref === advancingTo) advancingTo = null;
+      else if (cur && locationHref !== cur.href) stop();
       refresh();                                                            // 2) ¿SMIL, TTS o nada en la escena nueva?
     },
     pause,
@@ -1537,8 +1600,11 @@ const Reader = (() => {
       const href = httpsUrl(link.href);
       if (!href) return;
       const destination = new URL(href);
-      if (destination.hostname !== 'www.youtube.com' ||
-        !/^\/shorts\/[a-zA-Z0-9_-]+\/?$/.test(destination.pathname)) return;
+      if (!['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(destination.hostname)) return;
+      const isShort = /^\/shorts\/[a-zA-Z0-9_-]{11}\/?$/.test(destination.pathname);
+      const isWatch = destination.pathname === '/watch' &&
+        /^[a-zA-Z0-9_-]{11}$/.test(destination.searchParams.get('v') || '');
+      if (!isShort && !isWatch) return;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     });
