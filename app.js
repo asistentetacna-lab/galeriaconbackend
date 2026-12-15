@@ -1534,12 +1534,17 @@ const Reader = (() => {
     + 'html body .mo-active:not(.keyword){font-weight:inherit!important}';
   // Maquetación "una sola vista": usa --rh (alto real del lector) porque vh no sirve dentro del iframe de epub.js.
   const FIT_CSS = 'figure.logo img,img[src*="logo"]{max-height:min(140px,calc(var(--rh,600px)*.2))!important;max-width:45%!important;width:auto!important;height:auto!important}'
+    + 'html.epub-single-view,html.epub-single-view body{box-sizing:border-box;width:100%!important;height:var(--rh,600px)!important;max-width:100%!important;max-height:var(--rh,600px)!important;overflow:hidden!important}'
+    + 'html.epub-single-view body{margin:0!important;padding:0!important}'
+    + 'html.epub-single-view body>main{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:center;width:100%!important;height:var(--rh,600px)!important;max-width:100%!important;max-height:var(--rh,600px)!important;min-height:0!important;margin:0!important;padding:clamp(8px,1.5vh,16px) clamp(10px,2vw,24px)!important;overflow:hidden!important}'
+    + 'html.epub-single-view body>main>section{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.5vh,16px);width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0;min-height:0!important;margin:0!important;padding:clamp(8px,1.5vh,16px) clamp(10px,2vw,24px)!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}'
+    + 'html.epub-single-view:not(.scene) body>main>section{font-size:calc(1em * var(--fit-scale,1))!important}'
+    + 'html.epub-single-view body>main img,html.epub-single-view body>main svg{box-sizing:border-box;flex:0 1 auto;width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(var(--rh,600px)*.64)!important;object-fit:contain!important;object-position:center}'
+    + 'html.epub-single-view body>main figure{box-sizing:border-box;display:flex;flex:0 1 auto;align-items:center;justify-content:center;width:100%;max-width:100%;min-width:0;min-height:0;margin:0!important;overflow:hidden}'
+    + 'html.epub-single-view body>main h1,html.epub-single-view body>main h2,html.epub-single-view body>main p{max-width:100%;overflow-wrap:anywhere}'
     + 'html.epub-single-view{box-sizing:border-box;width:100%;overflow-x:hidden!important}'
-    + 'html.epub-single-view,html.epub-single-view body,html.epub-single-view body>main{box-sizing:border-box;height:var(--rh,600px)!important;max-height:var(--rh,600px)!important}'
-    + 'html.epub-single-view body{width:100%;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important}'
-    + 'html.epub-single-view body>main{width:100%;min-height:0!important;margin:0!important}'
     + 'html.epub-single-view .cover-page{font-size:1.1em}'
-    + 'html.epub-single-view .cover-page{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vh,12px);width:100%;height:var(--rh,600px)!important;max-height:var(--rh,600px)!important;min-height:0!important;padding:clamp(8px,2vh,16px)!important;overflow:auto!important}'
+    + 'html.epub-single-view .cover-page{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vh,12px);width:100%;height:100%!important;max-height:100%!important;min-height:0!important;padding:clamp(8px,2vh,16px)!important;overflow:hidden!important}'
     + 'html.epub-single-view .cover-page .cover-box{box-sizing:border-box;display:flex;flex:0 1 auto;align-items:center;justify-content:center;width:100%;height:auto!important;max-height:calc(var(--rh,600px)*.44)!important;min-height:0!important;margin:0!important;padding:.2em}'
     + 'html.epub-single-view .cover-page .cover-box img.cover-img{display:block;width:auto!important;height:auto!important;max-width:min(100%,520px)!important;max-height:calc(var(--rh,600px)*.42)!important;object-fit:contain}'
     + 'html.epub-single-view .cover-page .cover-header{box-sizing:border-box;flex:0 0 auto;width:100%;max-width:100%;padding:0!important;overflow-wrap:anywhere}'
@@ -1551,7 +1556,7 @@ const Reader = (() => {
     + 'html.epub-single-view .station1-video{display:inline-flex;box-sizing:border-box;max-width:100%;white-space:normal!important;text-align:center;overflow-wrap:anywhere}'
     + 'html.epub-single-view .station1-page,html.epub-single-view .station-page,html.epub-single-view .route-page{font-size:1em!important;min-height:0!important}'
     + 'html.epub-single-view .credit-page{font-size:1.2em}'
-    + 'html.epub-single-view .route-page{width:92%!important;gap:clamp(8px,1.5vh,14px);justify-content:center}'
+    + 'html.epub-single-view .route-page{width:100%!important;gap:clamp(8px,1.5vh,14px);justify-content:center}'
     + 'html.epub-single-view .route-head{gap:clamp(6px,1.2vh,10px)}'
     + 'html.epub-single-view .route-head img{width:min(2.8em,calc(var(--rh,600px)*.08))!important;height:min(2.8em,calc(var(--rh,600px)*.08))!important;max-width:calc(var(--rh,600px)*.08)!important;max-height:calc(var(--rh,600px)*.08)!important;flex:0 0 auto}'
     + 'html.epub-single-view .route-steps{font-size:.88em;gap:.32em}'
@@ -1559,23 +1564,23 @@ const Reader = (() => {
     + 'html.epub-single-view .station-page{gap:clamp(8px,1.5vh,14px);justify-content:center;padding:1vh 2vw!important}'
     + 'html.epub-single-view .station-head{gap:clamp(6px,1.2vh,10px);margin:0}'
     + 'html.epub-single-view .station-head img{width:min(2.4em,calc(var(--rh,600px)*.07))!important;height:min(2.4em,calc(var(--rh,600px)*.07))!important;max-width:calc(var(--rh,600px)*.07)!important;max-height:calc(var(--rh,600px)*.07)!important;flex:0 0 auto}'
-    + 'html.epub-single-view .station-page .station-hero{box-sizing:border-box;flex:0 1 auto;min-height:0;width:100%;max-height:calc(var(--rh,600px)*.28)!important;margin:0 auto!important}'
-    + 'html.epub-single-view .station-page .station-cover{display:block;width:auto!important;height:auto!important;max-width:min(100%,520px)!important;max-height:calc(var(--rh,600px)*.28)!important;object-fit:contain}'
+    + 'html.epub-single-view .station-page .station-hero{box-sizing:border-box;flex:0 1 auto;min-height:0;width:100%;max-height:calc(var(--rh,600px)*.52)!important;margin:0 auto!important}'
+    + 'html.epub-single-view .station-page .station-cover{display:block;width:auto!important;height:auto!important;max-width:min(100%,720px)!important;max-height:calc(var(--rh,600px)*.52)!important;object-fit:contain}'
     + 'html.epub-single-view .station-page .station-card{flex:0 0 auto;margin:0 auto!important;padding:.5em .8em}'
     + 'html.epub-single-view .cover-page img.cover-img{max-height:60vh!important}'
     + 'html.epub-single-view figure.logo img{max-height:min(160px,calc(var(--rh,600px)*.25))!important}'
     + '.cover-img{max-height:calc(var(--rh,600px)*.6)!important;width:auto!important}'
     + 'html .vocab-single-page{box-sizing:border-box;width:100%!important;min-height:0!important;height:auto!important;max-height:calc(var(--rh,600px) - 16px)!important;overflow:auto!important;gap:clamp(8px,2vh,16px);padding:12px!important}'
     + 'html .vocab-single-page .epub-vocab-card{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:clamp(6px,1.5vh,12px);box-sizing:border-box;width:92%!important;min-height:0!important;margin:0 auto!important;padding:0!important}'
-    + 'html .vocab-single-page .epub-vocab-image{position:relative!important;display:grid!important;place-items:center;flex:0 1 auto;box-sizing:border-box;width:100%!important;height:auto!important;min-height:0!important;max-height:calc(var(--rh,600px)*.34)!important;margin:0 auto!important;overflow:hidden}'
-    + 'html .vocab-single-page .epub-vocab-image img{position:static!important;display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(var(--rh,600px)*.34)!important;object-fit:contain}'
+    + 'html .vocab-single-page .epub-vocab-image{position:relative!important;display:grid!important;place-items:center;flex:0 1 auto;box-sizing:border-box;width:100%!important;height:auto!important;min-height:0!important;max-height:calc(var(--rh,600px)*.55)!important;margin:0 auto!important;overflow:hidden}'
+    + 'html .vocab-single-page .epub-vocab-image img{position:static!important;display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(var(--rh,600px)*.55)!important;object-fit:contain}'
     + 'html .vocab-single-page .epub-vocab-term,html .vocab-single-page .epub-vocab-definition{position:static!important;display:block;flex:0 0 auto;margin:0!important}'
     + 'html.scene body{box-sizing:border-box;width:100%;max-width:100%;overflow-x:hidden;padding:8px}'
-    + 'html.scene main{box-sizing:border-box;width:100%;max-width:100%;height:calc(var(--rh) - 16px);min-height:0;display:flex;flex-direction:column;justify-content:center;padding:28px 16px 4px}'
-    + 'html.scene section{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;max-width:100%;min-height:0}'
+    + 'html.scene body>main{box-sizing:border-box;width:100%;max-width:100%;height:var(--rh)!important;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(8px,1.5vh,16px) clamp(10px,2vw,24px)!important}'
+    + 'html.scene body>main>section{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5vh,16px);width:100%;height:100%;max-width:100%;min-height:0;padding:0!important}'
     + 'html.scene .scene-figure{margin:0 0 .4em}html.scene .read-along-segment{margin:0}'
     + 'html.scene .scene-figure{min-width:0;max-width:100%}html.scene .scene-figure img{max-width:100%!important;height:auto!important;object-fit:contain}'
-    + 'html.scene .scene-figure{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;margin:0;padding:12px;border-radius:28px;background:#f4f1e8}'
+    + 'html.scene .scene-figure{box-sizing:border-box;display:flex;flex:1 1 auto;align-items:center;justify-content:center;width:100%;max-height:calc(var(--rh,600px)*.68);min-height:0;margin:0;padding:clamp(4px,1vh,10px);border-radius:20px;background:#f4f1e8}'
     + 'html.scene .scene-figure img{margin:0 auto}';
   const prefs = { theme: 'light', size: 120, flow: 'scrolled-doc', rate: 1, auto: true, ...JSON.parse(Almacen.get('prefs') || '{}') };
   let book, rendition, bookId, opener, turno = 0, libroActual = null;
@@ -1587,6 +1592,10 @@ const Reader = (() => {
     let st = c.document.getElementById('rt-style');
     if (!st) { st = c.document.createElement('style'); st.id = 'rt-style'; c.document.head.append(st); }
     st.textContent = HL_CSS + FIT_CSS;   // los colores los pone el tema nativo, aquí sólo resaltado y maquetación
+    c.document.documentElement.classList.add('epub-single-view');
+    const viewer = $('#viewer');
+    c.document.documentElement.style.setProperty('--rh', `${viewer.clientHeight}px`);
+    c.document.documentElement.style.setProperty('--rw', `${viewer.clientWidth}px`);
     const stationHeading = [...c.document.querySelectorAll('h1')].find(heading => /^Estación\s+\d+$/i.test(heading.textContent.trim()));
     if (stationHeading) {
       c.document.querySelectorAll('.station-label').forEach(label => {
@@ -1614,8 +1623,38 @@ const Reader = (() => {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     });
+    fitPage(c);
     fitScene(c);
-    Promise.all([...c.document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => fitScene(c));
+    Promise.all([...c.document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => {
+      fitPage(c);
+      fitScene(c);
+    });
+  }
+  function fitPage(c) {
+    try {
+      const d = c.document, de = d.documentElement, viewer = $('#viewer');
+      const rh = viewer.clientHeight, rw = viewer.clientWidth;
+      if (!rh || !rw) return;
+      de.style.setProperty('--rh', `${rh}px`);
+      de.style.setProperty('--rw', `${rw}px`);
+      const page = d.querySelector('body>main>section');
+      const main = d.querySelector('body>main');
+      if (!page || !main || page.querySelector('.read-along-segment') && page.querySelector('.scene-figure img')) return;
+      const images = [...page.querySelectorAll('img:not(.sr)')]
+        .filter(image => !image.closest('figure.logo, .station-head, .route-head'));
+      images.forEach(image => image.style.removeProperty('max-height'));
+      const fits = () => page.scrollHeight <= page.clientHeight + 1 && page.scrollWidth <= page.clientWidth + 1;
+      page.style.setProperty('--fit-scale', '1');
+      if (fits()) return;
+      for (let scale = .96; scale >= .6; scale -= .04) {
+        page.style.setProperty('--fit-scale', String(scale));
+        if (fits()) return;
+      }
+      for (let ratio = .60; ratio >= .3; ratio -= .05) {
+        images.forEach(image => image.style.setProperty('max-height', `${rh * ratio}px`, 'important'));
+        if (fits()) return;
+      }
+    } catch (e) { console.warn('fitPage', e); }
   }
   // Ajusta cada escena (imagen + texto) al alto visible: primero reduce el texto, luego la imagen.
   function fitScene(c) {
@@ -1626,18 +1665,19 @@ const Reader = (() => {
       const seg = d.querySelector('.read-along-segment'), img = d.querySelector('.scene-figure img');
       de.classList.toggle('scene', !!(seg && img));
       if (!seg || !img) return;
-      const target = 29.3 * prefs.size / 120, min = prefs.size > 120 ? target : Math.min(14, target);
+      const target = 32 * prefs.size / 120, min = prefs.size > 120 ? target : Math.min(15, target);
       const rw = v.clientWidth;
       for (let px = target; px >= min; px -= 1) {
         seg.style.fontSize = px + 'px';
-        for (let step = 11; step >= 0; step -= 1) {
+        for (let step = 16; step >= 0; step -= 1) {
           img.style.setProperty('max-height', `${rh * step / 25}px`, 'important');
-          if (de.scrollHeight <= rh + 1 && de.scrollWidth <= rw + 1) return;
+          const page = d.querySelector('body>main>section');
+          if (page && page.scrollHeight <= page.clientHeight + 1 && page.scrollWidth <= rw + 1) return;
         }
       }
     } catch (e) { console.warn('fitScene', e); }
   }
-  const refit = () => { try { rendition?.getContents().forEach(fitScene); } catch {} };
+  const refit = () => { try { rendition?.getContents().forEach(content => { fitPage(content); fitScene(content); }); } catch {} };
   function navigateTo(href) {
     rendition.display(href).catch(error => console.error('[Navegación EPUB]', error));
   }
