@@ -751,7 +751,7 @@ function renderBibliotecasMultimedia(libros) {
     }
     if (libro.podcast) {
       const { card, unlocked } = createCard(
-        libro, libro.podcast.title, libro.podcast.duration, libro.podcast.portada, true
+        libro, libro.podcast.title, libro.podcast.duration, libro.podcast.portada, true, false
       );
       if (unlocked && recursoFirmadoDisponible(libro, 'podcast')) {
         addPlayer(card, libro, RUTA_PODCAST, libro.podcast.title);
