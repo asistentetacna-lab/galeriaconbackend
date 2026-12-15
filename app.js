@@ -1827,7 +1827,6 @@ const Reader = (() => {
     document.addEventListener('keydown', event => {
       if (dlg.open && (event.ctrlKey || event.metaKey) && ['s', 'p'].includes(event.key.toLowerCase())) event.preventDefault();
     }, true);
-    $('#next').onclick = () => rendition?.next();
     $('#prev').onclick = () => rendition?.prev();
     $('#font-inc').onclick = () => applySize(10);
     $('#font-dec').onclick = () => applySize(-10);

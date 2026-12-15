@@ -82,13 +82,15 @@ h2{font:600 1.5rem/1.2 var(--serif);margin:0 0 1rem}
 .sw[aria-checked=true]{border-color:var(--r-accent);box-shadow:0 0 0 3px var(--r-bg),0 0 0 6px var(--r-accent)}
 .sw-light{background:#fff}.sw-sepia{background:#f4ecd8}.sw-dark{background:#121212}
 
-.r-body{position:relative;flex:1;display:flex;min-height:0}
-.viewer{flex:1;min-width:0;min-height:0;overflow:auto}
+.r-body{position:relative;display:flex;flex:1 1 auto;width:100%;min-width:0;min-height:0}
+.viewer{flex:1 1 0;width:100%;max-width:100%;min-width:0;min-height:0;overflow:auto}
+.viewer>.epub-container{width:100%!important;max-width:100%!important}
 .viewer iframe{display:block;width:100%;height:100%}
 .viewer img,#viewer img{max-width:100%;height:auto;display:block;margin:0 auto}
 .nav{position:absolute;top:50%;translate:0 -50%;z-index:5;width:48px;height:72px;font-size:2rem;line-height:1;background:var(--r-bar);color:var(--r-ink);border:2px solid var(--r-line);border-radius:12px;cursor:pointer;opacity:.85}
 .nav:hover{opacity:1;background:var(--r-accent);color:var(--r-bg)}
 .nav-prev{left:.5rem}.nav-next{right:.5rem}
+#next{display:none!important}
 .toc{width:min(340px,85vw);overflow:auto;background:var(--r-bar);border-right:1px solid var(--r-line);padding:1rem;z-index:6}
 .toc[hidden]{display:none}
 @media (max-width:720px){.toc{position:absolute;inset:0 auto 0 0;box-shadow:4px 0 24px #0005}}
