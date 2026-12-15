@@ -287,8 +287,8 @@ function limpiarReproductoresCuento() {
 
 function actualizarBotonesPantallaCompleta() {
   const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
-  document.querySelectorAll('.exclusive-fullscreen-toggle').forEach(button => {
-    const resource = button.closest('.exclusive-resource');
+  document.querySelectorAll('.exclusive-fullscreen-toggle, .media-fullscreen-toggle').forEach(button => {
+    const resource = button.closest('.exclusive-audio-resource, .card-media');
     const isFullscreen = Boolean(resource && fullscreenElement && resource.contains(fullscreenElement));
     button.textContent = isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
     button.setAttribute('aria-pressed', String(isFullscreen));
@@ -382,7 +382,9 @@ const Pista = (() => {
       audio.setAttribute('aria-label', `Reproducir ${titulo}`);
       actual = { audio, url, boton };
       boton.hidden = true;
-      tarjeta.append(audio);
+      const fullscreenControls = tarjeta.querySelector('.media-card-controls');
+      if (fullscreenControls) tarjeta.insertBefore(audio, fullscreenControls);
+      else tarjeta.append(audio);
       audio.play().catch(() => {});   // si el navegador bloquea el inicio automático, quedan los controles
     } catch (error) {
       if (mio !== turno) return;
@@ -751,6 +753,23 @@ function renderBibliotecasMultimedia(libros) {
     card.append(boton);
   };
 
+  const addFullscreenToggle = card => {
+    const controls = document.createElement('div');
+    controls.className = 'media-card-controls';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-ghost media-fullscreen-toggle';
+    button.textContent = 'Pantalla completa';
+    button.setAttribute('aria-pressed', 'false');
+    const status = document.createElement('p');
+    status.className = 'media-fullscreen-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    button.addEventListener('click', () => cambiarPantallaCompleta(card, status));
+    controls.append(button, status);
+    card.append(controls);
+  };
+
   musicGrid.replaceChildren();
   videoGrid.replaceChildren();
   podcastsGrid.replaceChildren();
@@ -763,6 +782,7 @@ function renderBibliotecasMultimedia(libros) {
       if (unlocked && tieneBandaSonora) {
         addPlayer(card, libro, RUTA_MUSICA, libro.music.title);
       }
+      addFullscreenToggle(card);
       musicGrid.append(card);
     }
     if (libro.podcast) {
@@ -772,6 +792,7 @@ function renderBibliotecasMultimedia(libros) {
       if (unlocked && recursoFirmadoDisponible(libro, 'podcast')) {
         addPlayer(card, libro, RUTA_PODCAST, libro.podcast.title);
       }
+      addFullscreenToggle(card);
       podcastsGrid.append(card);
     }
     if (libro.free) continue;   // la muestra no tiene video
