@@ -324,7 +324,7 @@ select.icon{padding:0 .5rem;background:var(--r-bg)}
 #library.con-sesion .cover{height:clamp(142px,30vh,250px);height:clamp(142px,30dvh,250px);aspect-ratio:auto;padding:.35rem}
 #library.con-sesion .cover img{object-fit:contain}
 #library.con-sesion .card-body{gap:.35rem;padding:.65rem .75rem .75rem}
-#library.con-sesion .card h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.2}
+#library.con-sesion .card h3{display:block;overflow:visible;overflow-wrap:anywhere;font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.2}
 #library.con-sesion .tag{font-size:.75rem}
 #library.con-sesion .sum{-webkit-line-clamp:2;line-clamp:2;font-size:.85rem}
 #library.con-sesion .price{margin:0;font-size:1rem}
