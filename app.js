@@ -221,13 +221,20 @@ function estaDesbloqueado(book) {
 }
 
 /* ========== Recursos ========== */
+function tipoRecursoPrivado(ruta) {
+  if (ruta === RUTA_EPUB) return 'epub';
+  if (ruta === RUTA_MUSICA) return 'bandaSonora';
+  if (ruta === RUTA_PODCAST) return 'podcast';
+  return '';
+}
+
 function urlRecurso(book, ruta) {
   if (book.free) {
     const publica = ruta === RUTA_EPUB ? book.src : ruta === RUTA_MUSICA ? book.music?.src : '';
     if (!publica) throw new Error('Recurso no disponible');
     return publica;
   }
-  const tipo = ruta === RUTA_EPUB ? 'epub' : ruta === RUTA_MUSICA ? 'bandaSonora' : ruta === RUTA_PODCAST ? 'podcast' : '';
+  const tipo = tipoRecursoPrivado(ruta);
   const path = tipo ? book.privados?.[tipo] : null;
   if (typeof path !== 'string' || !path.trim()) throw new Error('Recurso no disponible');
   const url = Sesion.get()?.urls?.[path];
@@ -326,7 +333,13 @@ function errorExpirada() {
 
 /** Descarga un recurso como Blob. Si la URL firmada venció, renueva la sesión una vez y reintenta. */
 async function descargarRecurso(book, ruta) {
-  if (!book.free && !(await sesionVigente())) throw errorExpirada();
+  if (!book.free) {
+    if (!(await sesionVigente())) throw errorExpirada();
+    const tipo = tipoRecursoPrivado(ruta);
+    if (tipo && !recursoFirmadoDisponible(book, tipo) && !(await sesionVigente({ forzar: true }))) {
+      throw errorExpirada();
+    }
+  }
   const vencida = res => !book.free && (res.status === 400 || res.status === 403);
   let res = await fetch(urlRecurso(book, ruta), { cache: book.free ? 'default' : 'no-store' });
   if (vencida(res)) {
@@ -744,7 +757,10 @@ function renderBibliotecasMultimedia(libros) {
   for (const libro of libros) {
     if (libro.music) {
       const { card, unlocked } = createCard(libro, libro.music.title, null, libro.music.portada, false, false);
-      if (unlocked && (libro.free ? Boolean(libro.music.src) : recursoFirmadoDisponible(libro, 'bandaSonora'))) {
+      const tieneBandaSonora = libro.free
+        ? Boolean(libro.music.src)
+        : typeof libro.privados?.bandaSonora === 'string' && Boolean(libro.privados.bandaSonora.trim());
+      if (unlocked && tieneBandaSonora) {
         addPlayer(card, libro, RUTA_MUSICA, libro.music.title);
       }
       musicGrid.append(card);
